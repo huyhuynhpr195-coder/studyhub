@@ -1,4 +1,4 @@
-# PROMPTS.md — Bộ prompt chuẩn cho Antigravity (StudyHub v1.2)
+# PROMPTS.md — Bộ prompt chuẩn cho Antigravity (StudyHub v1.3)
 
 Cách dùng: mỗi lần chỉ dán **1 prompt** vào khung chat Agent, chế độ **Planning**. Dán nguyên văn, không cắt bớt.
 

@@ -1,4 +1,4 @@
-# SPEC.md — StudyHub: Sổ tay Tự học Full-stack (v1.2)
+# SPEC.md — StudyHub: Sổ tay Tự học Full-stack (v1.3)
 
 > File này là **nguồn sự thật duy nhất** (single source of truth). Agent phải đọc toàn bộ file này trước mỗi chặng. Nếu yêu cầu trong prompt mâu thuẫn với SPEC.md, agent phải DỪNG và hỏi, không tự chọn.
 
@@ -103,6 +103,7 @@ Quy tắc:
 - File trong `js/core/` **không được** dùng `document`, `window`, `localStorage` (ngoại trừ `storage.js` được dùng `localStorage`).
 - `js/store.js` export đúng 4 hàm: `initStore()` (gọi `loadState`, trả `{ recovered }`); `getState()` (trả state hiện tại); `setState(updater)` (`updater` là hàm nhận state cũ, trả state mới; `setState` gọi `saveState`, nếu lưu lỗi thì gọi `showBanner` với câu ở R6.3, rồi gọi hàm đã đăng ký qua `onChange`); `onChange(fn)` (đăng ký 1 hàm render lại route hiện tại).
 - Mọi file trong `js/views/` export đúng 1 hàm `render(container, { state, setState })`. View không được gọi `localStorage` trực tiếp.
+- Ở M1 (chưa có store.js), router gọi `render(container, {})`; từ M2 router truyền `ctx = { state: getState(), setState }`. Trong toàn bộ SPEC, `ctx` luôn chỉ gồm đúng 2 trường `state` và `setState`.
 
 ### 4.1 Router & điều hướng
 
@@ -327,6 +328,20 @@ Mỗi card mẫu có `etymology: ""`, `example: ""`, `lastReviewedAt: null`.
 - R5.2 Mọi chuỗi được `trim()` trước khi kiểm tra độ dài.
 - R5.3 `minutes` phải qua `Number.isInteger(Number(x))` và nằm trong 1..600. Chuỗi rỗng, `"abc"`, `"1.5"`, `0`, `601` đều sai.
 - R5.4 Ngày lớn hơn hôm nay bị từ chối với thông báo "Ngày không được ở tương lai".
+- R5.6 Khóa trong `errors` trùng đúng tên trường của thực thể ở mục 5.3 (ví dụ `minutes`, `date`, `lessonId`, `front`, `text`, `layer`, `weeklyGoalHours`). Câu thông báo dùng đúng bảng sau:
+
+| Trường hợp | Câu thông báo |
+| :--- | :--- |
+| Trường bắt buộc rỗng sau `trim()` | Không được để trống |
+| Chuỗi dài quá giới hạn N | Tối đa N ký tự (thay N bằng số) |
+| `minutes` sai | Số phút phải là số nguyên từ 1 đến 600 |
+| `date` không đúng dạng YYYY-MM-DD | Ngày không hợp lệ |
+| `date` lớn hơn hôm nay | Ngày không được ở tương lai |
+| `lessonId` không có trong 30 bài | Bài học không hợp lệ |
+| `layer` không phải 1..6 hoặc null | Tầng phải từ 1 đến 6 hoặc Chưa xác định |
+| `tag` không thuộc 7 giá trị | Nhãn không hợp lệ |
+| `weeklyGoalHours` sai | Mục tiêu phải là số nguyên từ 1 đến 60 |
+
 - R5.5 Khi form không hợp lệ: hiện thông báo lỗi ngay dưới từng ô sai, không lưu, giữ nguyên dữ liệu đã nhập.
 
 ### R6 — Lưu trữ (`storage.js`)
@@ -424,12 +439,12 @@ Hiển thị đúng 6 thẻ số liệu theo thứ tự: (1) Tiến độ `x/30 
 
 ### F4 — Flashcard `#/cards`
 - 2 tab: "Ôn hôm nay" và "Quản lý thẻ".
-- Ôn hôm nay: hiện số thẻ trong hàng đợi (R4.5). Hiện mặt trước; nút "Lật thẻ" hiện mặt sau + từ nguyên + ví dụ; sau khi lật mới hiện 2 nút "Nhớ" và "Chưa nhớ" (R4.2–R4.3). Hết hàng đợi: "Hôm nay bạn đã ôn xong." Phím tắt: `Space` = lật, `1` = Chưa nhớ, `2` = Nhớ.
-- Quản lý thẻ: form thêm/sửa (front, back, etymology, example, tag, lessonId); bảng thẻ có cột Mặt trước, Tag, Hộp, Ngày ôn kế tiếp, Sửa, Xóa; ô tìm kiếm lọc theo `front` hoặc `back`, không phân biệt hoa thường.
+- Ôn hôm nay: hiện số thẻ trong hàng đợi (R4.5). Hiện mặt trước; nút "Lật thẻ" hiện mặt sau + từ nguyên + ví dụ; sau khi lật mới hiện 2 nút "Nhớ" và "Chưa nhớ" (R4.2–R4.3). Hết hàng đợi: "Hôm nay bạn đã ôn xong." Phím tắt: `Space` = lật, `1` = Chưa nhớ, `2` = Nhớ; phím tắt chỉ hoạt động khi đang ở tab "Ôn hôm nay" và con trỏ không nằm trong ô nhập; `1` và `2` chỉ hoạt động sau khi đã lật thẻ.
+- Quản lý thẻ: form thêm/sửa (front, back, etymology, example, tag, lessonId). Nhãn hiển thị của `tag`: html = HTML, css = CSS, js = JavaScript, git = Git, cli = Dòng lệnh, system = Hệ thống, other = Khác. Thẻ mới mặc định `tag = "other"`, `lessonId = null` (hiển thị "Chung"); bảng thẻ có cột Mặt trước, Tag, Hộp, Ngày ôn kế tiếp, Sửa, Xóa; ô tìm kiếm lọc theo `front` hoặc `back`, không phân biệt hoa thường.
 
 ### F5 — Sổ lỗi `#/bugs`
-- Form: Ngày, Tiêu đề, Thông báo lỗi (textarea, font monospace), Tầng (`<select>`: Chưa xác định, 1 Network … 6 Resource), Bài học (tùy chọn), Nguyên nhân, Cách sửa, Trạng thái.
-- Danh sách: lọc theo Tầng và Trạng thái; mỗi lỗi là 1 thẻ thu gọn (`<details>`/`<summary>` hiện ngày · tiêu đề · huy hiệu tầng · trạng thái); mở ra để xem đầy đủ, nút Sửa, Xóa.
+- Form: Ngày, Tiêu đề, Thông báo lỗi (textarea, font monospace), Tầng (`<select>`: Chưa xác định, 1 Network … 6 Resource), Bài học (tùy chọn), Nguyên nhân, Cách sửa, Trạng thái. Mặc định: Ngày = hôm nay, Tầng = Chưa xác định (`null`), Bài học = "Chung" (`null`), Trạng thái = `open`. Nhãn trạng thái: `open` = "Đang mở", `resolved` = "Đã xử lý".
+- Danh sách: sắp `date` giảm dần; lọc theo Tầng và Trạng thái; mỗi lỗi là 1 thẻ thu gọn (`<details>`/`<summary>` hiện ngày · tiêu đề · huy hiệu tầng · trạng thái); mở ra để xem đầy đủ, nút Sửa, Xóa.
 - Thống kê trên cùng: số lỗi theo từng tầng (7 ô: 1..6 + Chưa xác định).
 
 ### F6 — Drill `#/drills`
@@ -442,9 +457,9 @@ Hiển thị đúng 6 thẻ số liệu theo thứ tự: (1) Tiến độ `x/30 
 - Dòng thông tin: "Lưu lần cuối: <updatedAt định dạng dd/mm/yyyy HH:mm>".
 
 ### F8 — Sổ câu hỏi `#/questions`
-- Form thêm nhanh: Câu hỏi (`<textarea maxlength="500">`, bắt buộc), Bài học (`<select>`: "Chung" + 30 bài, mặc định `currentLesson`), Ngày (mặc định hôm nay, `max` = hôm nay). Nút "Lưu câu hỏi". Kiểm tra bằng `validateQuestion`.
-- Bộ lọc trạng thái: Tất cả, Chưa giải đáp, Đã có câu trả lời. Mặc định "Chưa giải đáp".
-- Mỗi câu hỏi là 1 thẻ: ngày · mã bài (hoặc "Chung") · nội dung · trạng thái. Nút "Ghi câu trả lời" mở `<dialog>` có `<textarea maxlength="2000">`; bấm "Lưu" → `answer` = nội dung đã `trim()`, `status = "answered"`, `answeredAt = hôm nay`. Nút "Mở lại" (khi đã trả lời) → `status = "open"`, `answeredAt = null`, giữ nguyên `answer`. Nút Xóa (R9.1).
+- Form thêm nhanh: Câu hỏi (`<textarea maxlength="500">`, bắt buộc), Bài học (`<select>`: "Chung" + 30 bài, mặc định `currentLesson`; nếu `currentLesson` là `null` thì mặc định "Chung"), Ngày (mặc định hôm nay, `max` = hôm nay). Nút "Lưu câu hỏi". Kiểm tra bằng `validateQuestion`.
+- Bộ lọc trạng thái: Tất cả, Chưa giải đáp, Đã có câu trả lời. Mặc định "Chưa giải đáp". Danh sách sắp `date` giảm dần.
+- Mỗi câu hỏi là 1 thẻ: ngày · mã bài (hoặc "Chung") · nội dung · trạng thái. Nút "Ghi câu trả lời" mở `<dialog>` có `<textarea maxlength="2000">`; bấm "Lưu" → nếu nội dung sau `trim()` rỗng thì hiện "Không được để trống" dưới ô và không lưu; ngược lại `answer` = nội dung đã `trim()`, `status = "answered"`, `answeredAt = hôm nay`. Nút "Mở lại" (khi đã trả lời) → `status = "open"`, `answeredAt = null`, giữ nguyên `answer`. Nút Xóa (R9.1).
 - Đầu trang: "Chưa giải đáp: k câu".
 
 ## 8. Giao diện & trải nghiệm
@@ -460,7 +475,7 @@ Hiển thị đúng 6 thẻ số liệu theo thứ tự: (1) Tiến độ `x/30 
 | `--color-border` | `#E2E8F0` | Viền |
 | `--color-primary` | `#1D4ED8` | Nút chính, link, header (30%) |
 | `--color-primary-soft` | `#EFF6FF` | Nền huy hiệu, ô nhấn |
-| `--color-accent` | `#F59E0B` | Điểm nhấn (10%): CHỈ dùng làm viền trái 4px hoặc nền của thẻ "Chuỗi ngày học" và "Thẻ cần ôn"; CẤM dùng làm màu chữ (tương phản 2.15:1, không đạt AA) |
+| `--color-accent` | `#F59E0B` | Điểm nhấn (10%): CHỈ dùng làm viền trái 4px của thẻ "Chuỗi ngày học" và "Thẻ cần ôn" (không dùng làm nền vì chữ trên nền này không đạt AA); CẤM dùng làm màu chữ (tương phản 2.15:1, không đạt AA) |
 | `--color-success` | `#15803D` | Trạng thái Xong / Đạt |
 | `--color-danger` | `#B91C1C` | Lỗi form, nút Xóa |
 | `--font-sans` | `system-ui, "Segoe UI", Roboto, sans-serif` | Toàn bộ chữ |
