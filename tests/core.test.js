@@ -5,7 +5,13 @@ import { toLocalDateString, addDays, startOfWeek } from '../js/core/dates.js';
 import { createSeedState } from '../js/core/seed.js';
 import { validateSession, validateCard, validateBug } from '../js/core/validate.js';
 import { isValidState } from '../js/core/storage.js';
-import { applyLessonStatus, percentDone, lessonMinutes } from '../js/core/progress.js';
+import {
+  applyLessonStatus,
+  percentDone,
+  lessonMinutes,
+  weekMinutes,
+  currentLesson,
+} from '../js/core/progress.js';
 
 const SEED = createSeedState('2026-12-06T10:00:00.000Z', '2026-12-06');
 const LESSON_IDS = SEED.lessons.map((l) => l.id);
@@ -95,6 +101,22 @@ test('T14 lessonMinutes cộng tổng phút theo bài học', () => {
   ];
   assertEqual(lessonMinutes(sessions, '2.5'), 75);
   assertEqual(lessonMinutes(sessions, '1.1'), 0);
+});
+
+test('T6 currentLesson chọn bài đang học đầu tiên hoặc null khi xong hết', () => {
+  const withInProgress = SEED.lessons.map((l) => (l.id === '2.5' ? { ...l, status: 'in_progress' } : l));
+  assertEqual(currentLesson(withInProgress).id, '2.5');
+  const allDone = SEED.lessons.map((l) => ({ ...l, status: 'done' }));
+  assertEqual(currentLesson(allDone), null);
+});
+
+test('T15 weekMinutes chỉ cộng các buổi từ Thứ Hai đến hôm nay', () => {
+  const sessions = [
+    { id: '1', date: '2026-11-29', lessonId: '1.1', minutes: 100, note: '' },
+    { id: '2', date: '2026-11-30', lessonId: '1.2', minutes: 60, note: '' },
+    { id: '3', date: '2026-12-06', lessonId: '1.3', minutes: 45, note: '' },
+  ];
+  assertEqual(weekMinutes(sessions, '2026-12-06'), 105);
 });
 
 printSummary();

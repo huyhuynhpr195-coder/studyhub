@@ -1,6 +1,6 @@
 // Các hàm tính toán tiến độ học tập thuần túy theo SPEC R2 và R3
 
-import { getToday } from './dates.js';
+import { getToday, startOfWeek } from './dates.js';
 
 /**
  * Tạo đối tượng Lesson mới với trạng thái cập nhật theo đúng SPEC R2.1–R2.3.
@@ -64,4 +64,40 @@ export function lessonMinutes(sessions, lessonId) {
     (sum, item) => (item.lessonId === lessonId ? sum + item.minutes : sum),
     0
   );
+}
+
+/**
+ * Tính tổng số phút học trong tuần hiện tại (Thứ Hai đến hôm nay) theo SPEC R3.3.
+ *
+ * @param {Array<{ date: string, minutes: number }>} sessions - Danh sách buổi học.
+ * @param {string} [today=getToday()] - Ngày hôm nay dạng "YYYY-MM-DD".
+ * @returns {number} Tổng số phút học trong tuần.
+ */
+export function weekMinutes(sessions, today = getToday()) {
+  if (!Array.isArray(sessions)) {
+    return 0;
+  }
+  const weekStart = startOfWeek(today);
+  return sessions.reduce(
+    (sum, item) => (item.date >= weekStart && item.date <= today ? sum + item.minutes : sum),
+    0
+  );
+}
+
+/**
+ * Xác định bài học hiện tại theo thứ tự ưu tiên SPEC R3.5.
+ *
+ * @param {Array<{ order: number, status: string }>} lessons - Danh sách bài học.
+ * @returns {object | null} Bài đang học đầu tiên, hoặc chưa học đầu tiên, hoặc null nếu xong hết.
+ */
+export function currentLesson(lessons) {
+  if (!Array.isArray(lessons) || lessons.length === 0) {
+    return null;
+  }
+  const ordered = [...lessons].sort((a, b) => a.order - b.order);
+  const inProgress = ordered.find((item) => item.status === 'in_progress');
+  if (inProgress) {
+    return inProgress;
+  }
+  return ordered.find((item) => item.status === 'not_started') ?? null;
 }
