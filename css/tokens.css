@@ -1,0 +1,29 @@
+/* Hệ thống biến thiết kế theo SPEC 8.1 */
+:root {
+  /* Bảng màu 60-30-10 và màu trạng thái */
+  --color-bg: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-text: #0F172A;
+  --color-text-muted: #475569;
+  --color-border: #E2E8F0;
+  --color-primary: #1D4ED8;
+  --color-primary-soft: #EFF6FF;
+  --color-accent: #F59E0B;
+  --color-success: #15803D;
+  --color-danger: #B91C1C;
+
+  /* Kiểu chữ hệ thống, không tải font ngoài */
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+
+  /* Thang khoảng cách */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Bo góc chuẩn */
+  --radius: 8px;
+}

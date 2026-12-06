@@ -1,0 +1,55 @@
+/* Bố cục trang mobile-first với điểm ngắt duy nhất 768px (SPEC 8.2) */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-header__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-x: auto;
+  padding: var(--space-1);
+}
+
+#app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+}
+
+/* Lưới thẻ số liệu: 1 cột trên màn hình nhỏ */
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .site-header__inner {
+    padding: var(--space-3) var(--space-5);
+  }
+
+  #app {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  /* Lưới thẻ số liệu: 3 cột từ 768px trở lên */
+  .card-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
