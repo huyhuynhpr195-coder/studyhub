@@ -1,4 +1,4 @@
-# SPEC.md — StudyHub: Sổ tay Tự học Full-stack (v1.3)
+# SPEC.md — StudyHub: Sổ tay Tự học Full-stack (v2.0)
 
 > File này là **nguồn sự thật duy nhất** (single source of truth). Agent phải đọc toàn bộ file này trước mỗi chặng. Nếu yêu cầu trong prompt mâu thuẫn với SPEC.md, agent phải DỪNG và hỏi, không tự chọn.
 
@@ -556,21 +556,19 @@ Hàm nào phụ thuộc "hôm nay" phải nhận tham số `today` (chuỗi `"YY
 
 ## 12. Chia chặng (Milestones)
 
-Mỗi chặng chỉ bắt đầu sau khi người học đã học xong bài tương ứng với mentor (cột "Học trước"). Cột "BẠN LÀM" là các hàm/tệp người học tự viết theo giao thức ở rule `02-teaching.md` mục E; agent không được viết phần thân của chúng.
+Agent viết toàn bộ code. Người dùng duyệt Kế hoạch và Walkthrough của từng chặng, tự kiểm tra theo hướng dẫn, rồi gõ `DUYỆT M<số>` mới sang chặng sau. Việc học kiến thức diễn ra song song với mentor, không phải điều kiện để mở chặng.
 
-| Chặng | Học trước | Nội dung | Mã SPEC | File chính tạo/sửa | BẠN LÀM (người học tự viết) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| M0 | — | Người dùng tự chuẩn bị: thư mục, Git, SPEC, rules, skills | — | (người dùng làm) | Toàn bộ M0 |
-| M1 | Bài 2.5 | Khung trang, token CSS, layout, router hash, 8 view rỗng | 4.1, 8 | index.html, css/*, js/app.js, js/views/* (chỉ tiêu đề), js/ui/dom.js | `css/tokens.css` (đủ biến bảng 8.1) và khối `<nav class="site-nav">` 8 link trong `index.html` |
-| M2 | Bài 3.1 | Lớp dữ liệu: dates, seed, validate, storage, store + test harness | R1, R5, R6, R8 | js/core/dates.js, seed.js, validate.js, storage.js, js/store.js, js/ui/toast.js (showBanner), tests/* | `toLocalDateString`, `addDays` (test T1, T2) |
-| M3 | Bài 3.2 | Lộ trình + Checkpoint | F2, R2.1–R2.3, R3.1, R3.2, R3.6 | js/core/progress.js (applyLessonStatus, percentDone, lessonMinutes), js/views/roadmap.js, js/ui/toast.js (showToast) | `percentDone`, `lessonMinutes` (test T4, T14) |
-| M4 | Bài 3.3 | Nhật ký buổi học | F3, R2.4, R3.3, R3.5 | js/core/progress.js (weekMinutes, currentLesson), js/views/log.js | `handleSessionSubmit` trong views/log.js (kiểm tra bằng AC3, AC4) |
-| M5 | Bài 3.3 | Bảng điều khiển | F1, R3.4, R4.5 | js/core/progress.js (streak), js/core/leitner.js (dueQueue), js/views/dashboard.js | `streak` (test T5) |
-| M6 | Bài 3.3 | Flashcard Leitner | F4, R4.1–R4.4 | js/core/leitner.js (INTERVALS, reviewCard), js/views/cards.js | `reviewCard` (test T7) |
-| M7 | Bài 3.3 | Sổ lỗi + Drill + Sổ câu hỏi | F5, F6, F8 | js/core/progress.js (countByLayer), js/core/validate.js (validateQuestion), js/views/bugs.js, js/views/drills.js, js/views/questions.js | `countByLayer`, `validateQuestion` (test T18, T19) |
-| M8 | Bài 3.3 | Cài đặt, sao lưu, khôi phục, tóm tắt | F7, R7 | js/core/summary.js, js/views/settings.js | `buildSummary` (test T17) |
-| M9 | Bài 3.3 | Rà soát a11y, responsive, AC1–AC13, README, triển khai GitHub Pages | AC12 | README.md, sửa lỗi | Tự `git push` và bật GitHub Pages |
-
-Thứ tự học xen kẽ: Bài 2.5 → M1 → Bài 3.1 → M2 → Bài 3.2 → M3 → Bài 3.3 → M4 → M5 → M6 → M7 → M8 → M9 → Bài 3.4.
+| Chặng | Nội dung | Mã SPEC | File chính tạo/sửa | Người dùng nghiệm thu bằng |
+| :--- | :--- | :--- | :--- | :--- |
+| M0 | Người dùng tự chuẩn bị: thư mục, Git, SPEC, rules, skills | — | (người dùng làm) | Agent trả lời P0 đúng |
+| M1 | Khung trang, token CSS, layout, router hash, 8 view rỗng | 4.1, 8 | index.html, css/*, js/app.js, js/views/* (chỉ tiêu đề), js/ui/dom.js | 8 link, 375px, Tab focus, Console sạch |
+| M2 | Lớp dữ liệu: dates, seed, validate, storage, store + test harness | R1, R5, R6, R8 | js/core/dates.js, seed.js, validate.js, storage.js, js/store.js, js/ui/toast.js (showBanner), tests/* | T1, T2, T3, T9, T10, T11, T16; AC8 |
+| M3 | Lộ trình + Checkpoint | F2, R2.1–R2.3, R3.1, R3.2, R3.6 | js/core/progress.js (applyLessonStatus, percentDone, lessonMinutes), js/views/roadmap.js, js/ui/toast.js (showToast) | T4, T13, T14 |
+| M4 | Nhật ký buổi học | F3, R2.4, R3.3, R3.5 | js/core/progress.js (weekMinutes, currentLesson), js/views/log.js (handleSessionSubmit) | T6, T15; AC3, AC4 |
+| M5 | Bảng điều khiển | F1, R3.4, R4.5 | js/core/progress.js (streak), js/core/leitner.js (dueQueue), js/views/dashboard.js | T5, T8; AC1, AC2 |
+| M6 | Flashcard Leitner | F4, R4.1–R4.4 | js/core/leitner.js (INTERVALS, reviewCard), js/views/cards.js | T7; AC5 |
+| M7 | Sổ lỗi + Drill + Sổ câu hỏi | F5, F6, F8 | js/core/progress.js (countByLayer), js/core/validate.js (validateQuestion), js/views/bugs.js, js/views/drills.js, js/views/questions.js | T18, T19; AC6 |
+| M8 | Cài đặt, sao lưu, khôi phục, tóm tắt | F7, R7 | js/core/summary.js, js/views/settings.js | T17; AC7, AC13 |
+| M9 | Rà soát a11y, responsive, AC1–AC13, README, triển khai GitHub Pages | AC12 | README.md, sửa lỗi | AC1–AC13 đều ĐẠT |
 
 Mỗi chặng kết thúc khi người dùng gõ đúng câu `DUYỆT M<số>`.

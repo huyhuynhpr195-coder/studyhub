@@ -17,4 +17,3 @@ trigger: always_on
 11. Ngày lịch dùng `toLocalDateString()` trong `js/core/dates.js`. Cấm `toISOString().slice(0, 10)`.
 12. Giao diện tiếng Việt có dấu; tên biến/hàm/file tiếng Anh; chú thích tiếng Việt. Không lồng `*/` trong chú thích CSS/JS và `-->` trong chú thích HTML.
 13. Chạy thử bằng `http://127.0.0.1:5500/` (Live Server hoặc `python -m http.server 5500`). Không mở bằng `file://`.
-14. Không viết, không sửa phần thân các hàm/tệp BẠN LÀM ghi ở SPEC mục 12; làm theo giao thức ở rule `02-teaching.md` mục E.

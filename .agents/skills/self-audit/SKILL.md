@@ -15,6 +15,6 @@ Chạy lần lượt các kiểm tra sau trong PowerShell tại thư mục gốc
 8. A8 — Tên hàm: đối chiếu các hàm export trong `js/core/` với bảng SPEC R8; liệt kê hàm thiếu hoặc sai tên.
 9. A9 — Test: dòng tổng kết của `tests/index.html` có `0 fail`.
 10. A10 — Console: trang `http://127.0.0.1:5500/` không có lỗi đỏ trong F12 Console sau khi đi qua mọi màn hình đã làm.
-11. A11 — Phần BẠN LÀM đã hoàn tất: `Select-String -Path index.html, css\*.css, js\*.js, js\*\*.js -Pattern 'TODO \(BẠN LÀM\)|TODO: chưa viết'`. Đạt khi không có kết quả.
+11. A11 — Không còn code dở dang: `Select-String -Path index.html, css\*.css, js\*.js, js\*\*.js -Pattern 'TODO|FIXME'`. Đạt khi không có kết quả.
 
 Nếu có mục KHÔNG ĐẠT: sửa, chạy lại toàn bộ danh sách, rồi mới báo cáo.
