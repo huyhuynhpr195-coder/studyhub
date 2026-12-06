@@ -1,6 +1,6 @@
 // Các hàm tính toán tiến độ học tập thuần túy theo SPEC R2 và R3
 
-import { getToday, startOfWeek } from './dates.js';
+import { getToday, startOfWeek, addDays } from './dates.js';
 
 /**
  * Tạo đối tượng Lesson mới với trạng thái cập nhật theo đúng SPEC R2.1–R2.3.
@@ -100,4 +100,29 @@ export function currentLesson(lessons) {
     return inProgress;
   }
   return ordered.find((item) => item.status === 'not_started') ?? null;
+}
+
+/**
+ * Tính chuỗi ngày học liên tục tính đến hôm nay hoặc hôm qua theo SPEC R3.4.
+ *
+ * @param {Array<{ date: string }>} sessions - Danh sách buổi học.
+ * @param {string} [today=getToday()] - Ngày hôm nay dạng "YYYY-MM-DD".
+ * @returns {number} Số ngày học liên tiếp (số nguyên ≥ 0).
+ */
+export function streak(sessions, today = getToday()) {
+  if (!Array.isArray(sessions) || sessions.length === 0) {
+    return 0;
+  }
+  const dateSet = new Set(sessions.map((item) => item.date));
+  const yesterday = addDays(today, -1);
+  let cursor = dateSet.has(today) ? today : dateSet.has(yesterday) ? yesterday : null;
+  if (!cursor) {
+    return 0;
+  }
+  let count = 0;
+  while (dateSet.has(cursor)) {
+    count += 1;
+    cursor = addDays(cursor, -1);
+  }
+  return count;
 }

@@ -11,7 +11,9 @@ import {
   lessonMinutes,
   weekMinutes,
   currentLesson,
+  streak,
 } from '../js/core/progress.js';
+import { dueQueue } from '../js/core/leitner.js';
 
 const SEED = createSeedState('2026-12-06T10:00:00.000Z', '2026-12-06');
 const LESSON_IDS = SEED.lessons.map((l) => l.id);
@@ -117,6 +119,30 @@ test('T15 weekMinutes chỉ cộng các buổi từ Thứ Hai đến hôm nay', 
     { id: '3', date: '2026-12-06', lessonId: '1.3', minutes: 45, note: '' },
   ];
   assertEqual(weekMinutes(sessions, '2026-12-06'), 105);
+});
+
+test('T5 streak đếm đúng chuỗi ngày liên tục tính từ hôm nay hoặc hôm qua', () => {
+  const s1 = [{ date: '2026-12-06' }, { date: '2026-12-05' }];
+  assertEqual(streak(s1, '2026-12-06'), 2);
+  assertEqual(streak([{ date: '2026-12-05' }], '2026-12-06'), 1);
+  assertEqual(streak([{ date: '2026-12-04' }], '2026-12-06'), 0);
+  assertEqual(streak([], '2026-12-06'), 0);
+});
+
+test('T8 dueQueue lấy tối đa 20 thẻ đến hạn đúng thứ tự và loại thẻ tương lai', () => {
+  const cards = [];
+  for (let i = 1; i <= 25; i += 1) {
+    const day = String((i % 5) + 1).padStart(2, '0');
+    const sec = String(i).padStart(2, '0');
+    cards.push({ id: `c${i}`, dueDate: `2026-12-${day}`, createdAt: `2026-12-01T00:00:${sec}.000Z` });
+  }
+  cards.push({ id: 'future', dueDate: '2026-12-07', createdAt: '2026-12-01T00:00:00.000Z' });
+  const before = JSON.stringify(cards);
+  const queue = dueQueue(cards, '2026-12-06');
+  assertEqual(queue.length, 20);
+  assertEqual(queue.some((c) => c.id === 'future'), false);
+  assertEqual(queue[0].dueDate, '2026-12-01');
+  assertEqual(JSON.stringify(cards), before);
 });
 
 printSummary();
