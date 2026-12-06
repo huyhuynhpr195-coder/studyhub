@@ -5,6 +5,7 @@ import { toLocalDateString, addDays, startOfWeek } from '../js/core/dates.js';
 import { createSeedState } from '../js/core/seed.js';
 import { validateSession, validateCard, validateBug } from '../js/core/validate.js';
 import { isValidState } from '../js/core/storage.js';
+import { applyLessonStatus, percentDone, lessonMinutes } from '../js/core/progress.js';
 
 const SEED = createSeedState('2026-12-06T10:00:00.000Z', '2026-12-06');
 const LESSON_IDS = SEED.lessons.map((l) => l.id);
@@ -56,6 +57,44 @@ test('T16 validateBug kiểm tra layer và ngày tương lai', () => {
   const future = validateBug({ ...base, date: '2026-12-07', layer: 2 }, ctx);
   assertEqual(future.ok, false);
   assertEqual(future.errors.date, 'Ngày không được ở tương lai');
+});
+
+test('T4 percentDone tính đúng phần trăm làm tròn xuống', () => {
+  assertEqual(percentDone([]), 0);
+  const eightDone = SEED.lessons.map((l, idx) => (idx < 8 ? { ...l, status: 'done' } : l));
+  assertEqual(percentDone(eightDone), 26);
+  const allDone = SEED.lessons.map((l) => ({ ...l, status: 'done' }));
+  assertEqual(percentDone(allDone), 100);
+});
+
+test('T12 Bất biến cho percentDone không đổi mảng đầu vào', () => {
+  const input = SEED.lessons.map((l) => ({ ...l }));
+  const before = JSON.stringify(input);
+  percentDone(input);
+  assertEqual(JSON.stringify(input), before);
+});
+
+test('T13 applyLessonStatus cập nhật startedAt và completedAt đúng R2', () => {
+  const lesson = { ...SEED.lessons[0] };
+  const doneLesson = applyLessonStatus(lesson, 'done', '2026-12-06');
+  assertEqual(doneLesson.status, 'done');
+  assertEqual(doneLesson.startedAt, '2026-12-06');
+  assertEqual(doneLesson.completedAt, '2026-12-06');
+  assertEqual(lesson.status, 'not_started');
+
+  const resetLesson = applyLessonStatus(doneLesson, 'not_started', '2026-12-06');
+  assertEqual(resetLesson.startedAt, null);
+  assertEqual(resetLesson.completedAt, null);
+});
+
+test('T14 lessonMinutes cộng tổng phút theo bài học', () => {
+  const sessions = [
+    { id: '1', date: '2026-12-05', lessonId: '2.5', minutes: 45, note: '' },
+    { id: '2', date: '2026-12-06', lessonId: '2.5', minutes: 30, note: '' },
+    { id: '3', date: '2026-12-06', lessonId: '3.1', minutes: 60, note: '' },
+  ];
+  assertEqual(lessonMinutes(sessions, '2.5'), 75);
+  assertEqual(lessonMinutes(sessions, '1.1'), 0);
 });
 
 printSummary();

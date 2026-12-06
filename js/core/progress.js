@@ -1,0 +1,67 @@
+// Các hàm tính toán tiến độ học tập thuần túy theo SPEC R2 và R3
+
+import { getToday } from './dates.js';
+
+/**
+ * Tạo đối tượng Lesson mới với trạng thái cập nhật theo đúng SPEC R2.1–R2.3.
+ *
+ * @param {object} lesson - Bài học hiện tại (không bị thay đổi).
+ * @param {'not_started' | 'in_progress' | 'done'} newStatus - Trạng thái mới.
+ * @param {string} [today=getToday()] - Ngày hiện tại dạng "YYYY-MM-DD".
+ * @returns {object} Đối tượng Lesson mới sau khi cập nhật trạng thái.
+ */
+export function applyLessonStatus(lesson, newStatus, today = getToday()) {
+  if (newStatus === 'in_progress') {
+    return {
+      ...lesson,
+      status: 'in_progress',
+      startedAt: lesson.startedAt ?? today,
+      completedAt: null,
+    };
+  }
+  if (newStatus === 'done') {
+    return {
+      ...lesson,
+      status: 'done',
+      startedAt: lesson.startedAt ?? today,
+      completedAt: today,
+    };
+  }
+  return {
+    ...lesson,
+    status: 'not_started',
+    startedAt: null,
+    completedAt: null,
+  };
+}
+
+/**
+ * Tính phần trăm bài học đã hoàn thành (làm tròn xuống) theo SPEC R3.1.
+ *
+ * @param {Array<{ status: string }>} lessons - Danh sách bài học.
+ * @returns {number} Phần trăm hoàn thành là số nguyên từ 0 đến 100.
+ */
+export function percentDone(lessons) {
+  if (!Array.isArray(lessons) || lessons.length === 0) {
+    return 0;
+  }
+  const doneCount = lessons.filter((item) => item.status === 'done').length;
+  return Math.floor((doneCount / lessons.length) * 100);
+}
+
+/**
+ * Tính tổng số phút đã học của một bài học cụ thể theo SPEC R3.2.
+ *
+ * @param {Array<{ lessonId: string, minutes: number }>} sessions - Danh sách buổi học.
+ * @param {string} lessonId - Mã bài học cần tính tổng phút.
+ * @returns {number} Tổng số phút học của bài đó (0 nếu chưa có buổi nào).
+ */
+export function lessonMinutes(sessions, lessonId) {
+  if (!Array.isArray(sessions)) {
+    return 0;
+  }
+  return sessions.reduce(
+    (sum, item) => (item.lessonId === lessonId ? sum + item.minutes : sum),
+    0
+  );
+}
