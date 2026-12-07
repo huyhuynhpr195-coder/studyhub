@@ -15,6 +15,7 @@ import {
   countByLayer,
 } from '../js/core/progress.js';
 import { dueQueue, reviewCard, INTERVALS } from '../js/core/leitner.js';
+import { buildSummary } from '../js/core/summary.js';
 
 const SEED = createSeedState('2026-12-06T10:00:00.000Z', '2026-12-06');
 const LESSON_IDS = SEED.lessons.map((l) => l.id);
@@ -177,6 +178,53 @@ test('T19 validateQuestion kiểm tra nội dung rỗng, quá dài, ngày tươn
   const valid = validateQuestion({ ...base, text: 'Khi nào dùng let?' }, ctx);
   assertEqual(valid.ok, true);
   assertEqual(valid.value.lessonId, null);
+});
+
+test('T17 buildSummary khớp từng dòng với mẫu SPEC R7.5', () => {
+  const state = createSeedState('2026-12-06T10:00:00.000Z', '2026-12-06');
+  const lessons = state.lessons.map((l) => {
+    if (l.order <= 7) { return { ...l, status: 'done' }; }
+    if (l.order === 8) { return { ...l, status: 'in_progress' }; }
+    return l;
+  });
+  // Cần 8 bài xong -> 1.1..2.4 là 7 bài? Kiểm tra lại: 1.1(1),1.2(2),1.3(3),2.1(4),2.2(5),2.3(6),2.4(7) = 7 bài; mẫu R7.5 ghi 8/30 bài (26%)
+  // Đặt thêm bài 3.1 (order 9) done để có đúng 8/30 bài xong trong khi bài 2.5 (order 8) vẫn in_progress
+  const lessonsFixed = lessons.map((l) => (l.id === '3.1' ? { ...l, status: 'done' } : l));
+  const sessions = [
+    { id: 's0', date: '2026-11-20', lessonId: '1.1', minutes: 1470, note: '' },
+    { id: 's1', date: '2026-12-03', lessonId: '2.1', minutes: 90, note: '' },
+    { id: 's2', date: '2026-12-04', lessonId: '2.2', minutes: 100, note: '' },
+    { id: 's3', date: '2026-12-05', lessonId: '2.3', minutes: 100, note: '' },
+    { id: 's4', date: '2026-12-06', lessonId: '2.5', minutes: 100, note: '' },
+  ];
+  const drills = state.drills.map((d, idx) => (idx < 7 ? { ...d, done: true, doneAt: '2026-12-06' } : d));
+  const bugs = [
+    { id: 'b1', status: 'open', layer: 2 },
+    { id: 'b2', status: 'open', layer: 5 },
+    { id: 'b3', status: 'resolved', layer: 1 },
+  ];
+  const cards = state.cards.map((c, idx) => ({ ...c, dueDate: idx < 5 ? '2026-12-06' : '2026-12-10' }));
+  const questions = [
+    { id: 'q2', date: '2026-12-05', lessonId: null, text: 'Khi nào dùng let thay vì const?', answer: '', status: 'open', answeredAt: null },
+    { id: 'q1', date: '2026-12-04', lessonId: '3.1', text: 'Closure khác gì biến toàn cục?', answer: '', status: 'open', answeredAt: null },
+  ];
+  const fixture = { ...state, lessons: lessonsFixed, sessions, drills, bugs, cards, questions };
+  const expected = [
+    '=== TÓM TẮT TIẾN ĐỘ (StudyHub) — 2026-12-06 ===',
+    'Hoàn thành: 8/30 bài (26%)',
+    'Bài hiện tại: 2.5 — BEM, căn thẻ, Git Branch/PR & GitHub Pages',
+    'Giờ học tuần này: 6.5h / mục tiêu 10h',
+    'Tổng giờ: 31.0h',
+    'Chuỗi ngày học: 4 ngày',
+    'Checkpoint GĐ6: 6A: Chưa | 6B: Chưa | 6C: Chưa | 6D: Chưa',
+    'Drill đã làm: 7/26',
+    'Lỗi đang mở: 2',
+    'Thẻ cần ôn hôm nay: 5',
+    'Câu hỏi chưa giải đáp: 2',
+    '- [3.1] Closure khác gì biến toàn cục?',
+    '- [chung] Khi nào dùng let thay vì const?',
+  ].join('\n');
+  assertEqual(buildSummary(fixture, '2026-12-06'), expected);
 });
 
 printSummary();
