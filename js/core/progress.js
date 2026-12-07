@@ -126,3 +126,25 @@ export function streak(sessions, today = getToday()) {
   }
   return count;
 }
+
+/**
+ * Thống kê số lượng lỗi theo 6 tầng chẩn đoán và nhóm Chưa xác định theo SPEC R8.
+ *
+ * @param {Array<{ layer: number | null }>} bugs - Danh sách lỗi.
+ * @returns {{ 1: number, 2: number, 3: number, 4: number, 5: number, 6: number, unknown: number }} Bảng đếm đủ 7 khóa.
+ */
+export function countByLayer(bugs) {
+  const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, unknown: 0 };
+  if (!Array.isArray(bugs)) {
+    return counts;
+  }
+  for (const bug of bugs) {
+    const layer = bug?.layer;
+    if (Number.isInteger(layer) && layer >= 1 && layer <= 6) {
+      counts[layer] += 1;
+    } else {
+      counts.unknown += 1;
+    }
+  }
+  return counts;
+}

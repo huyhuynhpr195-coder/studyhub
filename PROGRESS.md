@@ -6,3 +6,4 @@
 - M4 — Nhật ký buổi học — đã duyệt 2026-12-07
 - M5 — Bảng điều khiển (Tổng quan) — đã duyệt 2026-12-07
 - M6 — Flashcard Leitner — đã duyệt 2026-12-07
+- M7 — Sổ lỗi + Drill + Sổ câu hỏi — đã duyệt 2026-12-07

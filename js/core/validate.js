@@ -147,3 +147,19 @@ export function validateWeeklyGoal(input) {
   }
   return { ok: true, value: { weeklyGoalHours: num } };
 }
+
+/**
+ * Kiểm tra dữ liệu nhập cho một câu hỏi phát sinh (Question) theo SPEC R5 và 5.3.
+ *
+ * @param {object} input - Dữ liệu từ form câu hỏi ({ date, lessonId, text }).
+ * @param {{ lessonIds: string[], today: string }} ctx - Ngữ cảnh kiểm tra.
+ * @returns {{ ok: true, value: object } | { ok: false, errors: Record<string, string> }} Kết quả kiểm tra.
+ */
+export function validateQuestion(input, { lessonIds = [], today = '' } = {}) {
+  const data = input ?? {};
+  const errors = {};
+  const date = validateDateField(data.date, today, errors);
+  const lessonId = validateOptionalLessonId(data.lessonId, lessonIds, errors);
+  const text = validateText(data.text, { required: true, max: 500 }, 'text', errors);
+  return buildResult(errors, { date, lessonId, text });
+}

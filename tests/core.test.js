@@ -3,7 +3,7 @@
 import { test, assertEqual, printSummary } from './harness.js';
 import { toLocalDateString, addDays, startOfWeek } from '../js/core/dates.js';
 import { createSeedState } from '../js/core/seed.js';
-import { validateSession, validateCard, validateBug } from '../js/core/validate.js';
+import { validateSession, validateCard, validateBug, validateQuestion } from '../js/core/validate.js';
 import { isValidState } from '../js/core/storage.js';
 import {
   applyLessonStatus,
@@ -12,6 +12,7 @@ import {
   weekMinutes,
   currentLesson,
   streak,
+  countByLayer,
 } from '../js/core/progress.js';
 import { dueQueue, reviewCard, INTERVALS } from '../js/core/leitner.js';
 
@@ -159,6 +160,23 @@ test('T7 reviewCard cập nhật đúng hộp và ngày ôn kế tiếp mà khô
   assertEqual(afterForget.box, 1);
   assertEqual(afterForget.dueDate, '2026-12-07');
   assertEqual(box3.box, 3);
+});
+
+test('T18 countByLayer đếm đủ 7 khóa cho mảng có lỗi và mảng rỗng', () => {
+  const bugs = [{ layer: 2 }, { layer: 2 }, { layer: null }, { layer: 5 }];
+  assertEqual(countByLayer(bugs), { 1: 0, 2: 2, 3: 0, 4: 0, 5: 1, 6: 0, unknown: 1 });
+  assertEqual(countByLayer([]), { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, unknown: 0 });
+});
+
+test('T19 validateQuestion kiểm tra nội dung rỗng, quá dài, ngày tương lai và hợp lệ', () => {
+  const ctx = { lessonIds: LESSON_IDS, today: '2026-12-06' };
+  const base = { date: '2026-12-06', lessonId: null };
+  assertEqual(validateQuestion({ ...base, text: '   ' }, ctx).ok, false);
+  assertEqual(validateQuestion({ ...base, text: 'a'.repeat(501) }, ctx).ok, false);
+  assertEqual(validateQuestion({ ...base, date: '2026-12-07', text: 'Hợp lệ?' }, ctx).ok, false);
+  const valid = validateQuestion({ ...base, text: 'Khi nào dùng let?' }, ctx);
+  assertEqual(valid.ok, true);
+  assertEqual(valid.value.lessonId, null);
 });
 
 printSummary();
