@@ -12,7 +12,7 @@ StudyHub là web app chạy trên trình duyệt, giúp **một người tự h�
 
 ## 2. Phạm vi
 
-### 2.1 Trong phạm vi (8 tính năng)
+### 2.1 Trong phạm vi (9 tính năng)
 
 | Mã | Tính năng | Màn hình (route) |
 | :--- | :--- | :--- |
@@ -24,6 +24,7 @@ StudyHub là web app chạy trên trình duyệt, giúp **một người tự h�
 | F6 | Danh sách System Drill | `#/drills` |
 | F7 | Sao lưu, khôi phục, tóm tắt tiến độ, cài đặt | `#/settings` |
 | F8 | Sổ câu hỏi (ghi thắc mắc khi học, đánh dấu đã có câu trả lời) | `#/questions` |
+| F9 | Đọc bài học trực tiếp (Markdown, mục lục tự động, tự nghiệm thu) | `#/lesson/<id>` |
 
 ### 2.2 Ngoài phạm vi (agent KHÔNG được làm)
 
@@ -69,7 +70,12 @@ studyhub/
 │   ├── tokens.css        (biến :root: màu, cỡ chữ, khoảng cách)
 │   ├── base.css          (reset, body, typography, focus)
 │   ├── layout.css        (header, nav, main, lưới)
-│   └── components.css    (button, card, form, badge, table, toast)
+│   ├── components.css    (button, card, form, badge, table, toast)
+│   └── lesson.css        (bố cục đọc bài học, mục lục, khối Markdown, checklist)
+├── docs/
+│   └── lessons/
+│       ├── <mã-bài>.md   (ví dụ 1.1.md, 1.2.md, 6A.1.md)
+│       └── SAVE_POINT.md
 ├── js/
 │   ├── app.js            (điểm khởi động + router)
 │   ├── store.js          (giữ state trong RAM, getState / setState)
@@ -80,13 +86,18 @@ studyhub/
 │   │   ├── validate.js
 │   │   ├── progress.js
 │   │   ├── leitner.js
-│   │   └── summary.js
+│   │   ├── summary.js
+│   │   ├── route.js
+│   │   └── markdown.js
 │   ├── ui/
-│   │   ├── dom.js        (hàm tạo phần tử an toàn)
-│   │   └── toast.js      (thông báo ngắn)
+│   │   ├── dom.js          (hàm tạo phần tử an toàn)
+│   │   ├── toast.js        (thông báo ngắn)
+│   │   └── markdown-dom.js (dựng cây DOM Markdown và mục lục an toàn)
 │   └── views/
 │       ├── dashboard.js
 │       ├── roadmap.js
+│       ├── roadmap-card.js (hàm dựng thẻ bài học và hộp Checkpoint cho Lộ trình)
+│       ├── lesson.js
 │       ├── log.js
 │       ├── cards.js
 │       ├── bugs.js
@@ -96,13 +107,14 @@ studyhub/
 └── tests/
     ├── index.html
     ├── harness.js
-    └── core.test.js
+    ├── core.test.js
+    └── markdown.test.js
 ```
 
 Quy tắc:
 - File trong `js/core/` **không được** dùng `document`, `window`, `localStorage` (ngoại trừ `storage.js` được dùng `localStorage`).
 - `js/store.js` export đúng 4 hàm: `initStore()` (gọi `loadState`, trả `{ recovered }`); `getState()` (trả state hiện tại); `setState(updater)` (`updater` là hàm nhận state cũ, trả state mới; `setState` gọi `saveState`, nếu lưu lỗi thì gọi `showBanner` với câu ở R6.3, rồi gọi hàm đã đăng ký qua `onChange`); `onChange(fn)` (đăng ký 1 hàm render lại route hiện tại).
-- Mọi file trong `js/views/` export đúng 1 hàm `render(container, { state, setState })`. View không được gọi `localStorage` trực tiếp.
+- Mọi file màn hình chính trong `js/views/` export đúng 1 hàm `render(container, { state, setState })` (riêng `roadmap-card.js` là module phụ trợ tách từ `roadmap.js`, export `buildLessonCard` và `buildCheckpointBox`). View không được gọi `localStorage` trực tiếp.
 - Ở M1 (chưa có store.js), router gọi `render(container, {})`; từ M2 router truyền `ctx = { state: getState(), setState }`. Trong toàn bộ SPEC, `ctx` luôn chỉ gồm đúng 2 trường `state` và `setState`.
 
 ### 4.1 Router & điều hướng
@@ -117,10 +129,12 @@ Quy tắc:
 | `#/drills` | Drill | `views/drills.js` |
 | `#/questions` | Câu hỏi | `views/questions.js` |
 | `#/settings` | Cài đặt | `views/settings.js` |
+| `#/lesson/<id>` | *(thuộc Lộ trình trên nav)* | `views/lesson.js` |
 
 - Router lắng nghe sự kiện `hashchange` và `DOMContentLoaded`.
-- Hash rỗng hoặc không có trong bảng → `location.replace('#/dashboard')`.
-- Mỗi lần đổi route: xóa nội dung `<main id="app">`, gọi `render` của view, cập nhật `aria-current="page"` trên link nav, đổi `document.title` thành `"<Nhãn> · StudyHub"`.
+- Mọi hash bắt đầu bằng `#/lesson/` được định tuyến vào `views/lesson.js`; link "Lộ trình" (`#/roadmap`) trên nav được đánh dấu `aria-current="page"`, `document.title` là `"Bài <id> · StudyHub"` nếu mã bài hợp lệ hoặc `"Không tìm thấy bài · StudyHub"` nếu mã bài không hợp lệ.
+- Hash rỗng hoặc không khớp bảng route trên → `location.replace('#/dashboard')`.
+- Mỗi lần đổi route: xóa nội dung `<main id="app">`, gọi `render` của view, cập nhật `aria-current="page"` trên link nav, đổi `document.title`, đặt focus vào `#app` với `appEl.focus({ preventScroll: true })`. Khi vẽ lại cùng route do `setState`, không gọi `appEl.focus()`.
 
 ## 5. Mô hình dữ liệu
 
@@ -160,6 +174,7 @@ Quy tắc:
 | Lesson | `startedAt` | `"YYYY-MM-DD"` hoặc `null` |
 | Lesson | `completedAt` | `"YYYY-MM-DD"` hoặc `null` |
 | Lesson | `note` | chuỗi, tối đa 2000 ký tự, mặc định `""` |
+| Lesson | `checkedItems` | `string[]`, mảng chuỗi nội dung ô tự nghiệm thu đã `trim()`, mặc định `[]` |
 | Checkpoint | `id` | `"6A"` \| `"6B"` \| `"6C"` \| `"6D"` |
 | Checkpoint | `status` | `"pending"` \| `"passed"` |
 | Checkpoint | `passedAt` | `"YYYY-MM-DD"` hoặc `null` |
@@ -349,11 +364,11 @@ Mỗi card mẫu có `etymology: ""`, `example: ""`, `lastReviewedAt: null`.
 - R6.2 Nếu `JSON.parse` lỗi hoặc dữ liệu không qua `isValidState()` → sao chuỗi gốc sang `studyhub:corrupt:<Date.now()>`, tạo state mới từ seed, và trả kèm cờ `recovered: true` để giao diện hiện banner "Dữ liệu cũ bị lỗi đã được sao lưu riêng; ứng dụng đã khởi tạo lại."
 - R6.3 `saveState(state)`: cập nhật `updatedAt`, gọi `localStorage.setItem` trong `try...catch`. Nếu lỗi (ví dụ `QuotaExceededError` hoặc trình duyệt chặn storage) → trả `{ ok: false }` và giao diện hiện banner "Không lưu được dữ liệu. Hãy xuất bản sao lưu ngay."
 - R6.4 Mọi thao tác thêm/sửa/xóa: tạo state mới bằng spread (`{ ...state, sessions: [...state.sessions, newSession] }`), gọi `saveState`, rồi render lại màn hình hiện tại.
-- R6.5 `isValidState(obj)` trả `true` chỉ khi: `obj.schemaVersion === 1`; `lessons`, `checkpoints`, `sessions`, `cards`, `bugs`, `drills`, `questions` đều là mảng; `lessons.length === 30`; `checkpoints.length === 4`; `drills.length === 26`; `settings.weeklyGoalHours` là số nguyên 1..60.
+- R6.5 `isValidState(obj)` trả `true` chỉ khi: `obj.schemaVersion === 1`; `lessons`, `checkpoints`, `sessions`, `cards`, `bugs`, `drills`, `questions` đều là mảng; `lessons.length === 30`; `checkpoints.length === 4`; `drills.length === 26`; `settings.weeklyGoalHours` là số nguyên 1..60; mỗi phần tử trong `lessons` có thể thiếu `checkedItems` (tương thích dữ liệu cũ), nhưng nếu có mặt (`!== undefined`) thì phải là mảng mà mọi phần tử đều là `string`.
 
 ### R7 — Sao lưu & khôi phục (F7)
-- R7.1 Xuất: tải về file `studyhub-backup-YYYY-MM-DD.json` chứa `JSON.stringify(state, null, 2)` (dùng `Blob` + `URL.createObjectURL` + thẻ `<a download>`, sau đó `URL.revokeObjectURL`).
-- R7.2 Nhập: chọn file `.json` → đọc bằng `file.text()` → `JSON.parse` → `isValidState`. Nếu sai: hiện "File sao lưu không hợp lệ", không đổi gì. Nếu đúng: hiện hộp xác nhận ghi rõ số lượng (session, thẻ, lỗi, câu hỏi) sẽ **thay thế toàn bộ** dữ liệu hiện tại; chỉ ghi đè khi người dùng bấm "Thay thế".
+- R7.1 Xuất: tải về file `studyhub-backup-YYYY-MM-DD.json` chứa `JSON.stringify(state, null, 2)` (dùng `Blob` + `URL.createObjectURL` + thẻ `<a download>`, sau đó `URL.revokeObjectURL`), giữ nguyên toàn bộ `lessons[i].checkedItems`.
+- R7.2 Nhập: chọn file `.json` → đọc bằng `file.text()` → `JSON.parse` → `isValidState`. Nếu sai: hiện "File sao lưu không hợp lệ", không đổi gì. Nếu đúng: hiện hộp xác nhận ghi rõ số lượng (session, thẻ, lỗi, câu hỏi) sẽ **thay thế toàn bộ** dữ liệu hiện tại (giữ nguyên `lessons[i].checkedItems` trong bản sao lưu); chỉ ghi đè khi người dùng bấm "Thay thế".
 - R7.3 Xóa toàn bộ: người dùng phải gõ đúng chữ `XOA` vào ô xác nhận thì nút "Xóa toàn bộ dữ liệu" mới bật; sau đó khởi tạo lại từ seed.
 - R7.4 Hộp xác nhận dùng phần tử `<dialog>` của HTML, **không** dùng `alert()`/`confirm()`/`prompt()`.
 - R7.5 Tóm tắt tiến độ: nút "Sao chép tóm tắt" ghi vào clipboard (`navigator.clipboard.writeText`) văn bản đúng mẫu dưới; nếu clipboard bị chặn thì hiện văn bản trong `<textarea readonly>` để người dùng tự chép.
@@ -404,11 +419,21 @@ Câu hỏi chưa giải đáp: 2
 | leitner.js | `reviewCard` | `card, rating: "remember" \| "forget", today` | Card mới |
 | leitner.js | `dueQueue` | `cards, today, limit = 20` | Card[] mới |
 | summary.js | `buildSummary` | `state, today` | chuỗi đúng mẫu R7.5 |
+| route.js | `parseLessonHash` | `hash: string` | `string \| null` (trích mã sau `#/lesson/`, rỗng hoặc sai tiền tố trả `null`) |
+| route.js | `lessonDocPath` | `lessonId: string` | `"./docs/lessons/<id>.md" \| null` (chỉ nhận ký tự `[0-9A-D.]` và thuộc 30 bài trong `LESSONS`) |
+| markdown.js | `parseInline` | `text: string` | `InlineToken[]` (phân tích inline, lọc `javascript:` và `.md` lạ, đổi `./<id>.md` hoặc `<id>.md` thuộc 30 bài thành `#/lesson/<id>`, tách `#...` thành nút cuộn nội bộ) |
+| markdown.js | `parseMarkdown` | `mdText: string` | `{ blocks: Block[], toc: { id: string, text: string }[] }` (phân tích khối Markdown và trích mục lục tự động từ tiêu đề `## ` ngoài khối code) |
 | ui/dom.js | `el` | `tag: string, props = {}, children = []` | phần tử DOM; `props.class` → `className`, `props.text` → `textContent`, khóa khác → `setAttribute`; phần tử con kiểu chuỗi được thêm bằng `document.createTextNode` |
 | ui/dom.js | `clear` | `node` | không trả về; xóa mọi con của `node` |
 | ui/toast.js | `showToast` | `message: string` | không trả về; hiện 3000 ms trong `#toast-region` |
-| views/log.js | `handleSessionSubmit` | `event, ctx` | không trả về; xử lý gửi form Nhật ký theo F3 (hàm nội bộ của log.js, không export) |
 | ui/toast.js | `showBanner` | `message: string` | không trả về; hiện banner cố định trong `#banner-region` có nút "Đóng" |
+| ui/markdown-dom.js | `renderInlineNodes` | `tokens, options` | `Array<Node \| string>` (dựng nút DOM inline bằng `el()`, dùng `<button type="button">` cho `#...`) |
+| ui/markdown-dom.js | `renderToc` | `toc, onSelect` | `HTMLElement \| null` (dựng mục lục bằng `<button type="button">` gọi `scrollIntoView({ behavior: 'smooth' })`) |
+| ui/markdown-dom.js | `renderMarkdownBlocks` | `blocks, options` | `HTMLElement` (dựng cây DOM bài học và các ô checklist có `<label for>`) |
+| views/roadmap-card.js | `buildLessonCard` | `lesson, sessions` | `HTMLElement` (thẻ bài học trên Lộ trình kèm nút "Đọc bài" dẫn tới `#/lesson/<id>`) |
+| views/roadmap-card.js | `buildCheckpointBox` | `checkpoints` | `HTMLElement` (hộp 4 Checkpoint Giai đoạn 6) |
+| views/lesson.js | `render` | `container, ctx` | không trả về; hiển thị màn hình đọc bài học `#/lesson/<id>` theo F9 |
+| views/log.js | `handleSessionSubmit` | `event, ctx` | không trả về; xử lý gửi form Nhật ký theo F3 (hàm nội bộ của log.js, không export) |
 
 Giờ hiển thị = phút / 60, `toFixed(1)`. Đổi phút sang giờ chỉ ở tầng view.
 
@@ -428,7 +453,7 @@ Hiển thị đúng 6 thẻ số liệu theo thứ tự: (1) Tiến độ `x/30 
 ### F2 — Lộ trình `#/roadmap`
 - Bộ lọc: Giai đoạn (Tất cả, 1..7) và Trạng thái (Tất cả, Chưa học, Đang học, Xong). Hai bộ lọc kết hợp với nhau (AND).
 - Nhóm bài theo giai đoạn, tiêu đề nhóm: "Giai đoạn N — Tên" + "k/m bài xong".
-- Mỗi bài là 1 thẻ: mã bài, tiêu đề, `<select>` trạng thái (áp dụng R2), giờ thực tế / 3h sàn, huy hiệu R3.6, nút "Ghi chú" mở `<dialog>` sửa `note`.
+- Mỗi bài là 1 thẻ: mã bài, tiêu đề, `<select>` trạng thái (áp dụng R2), giờ thực tế / 3h sàn, huy hiệu R3.6, nút "Đọc bài" mở `#/lesson/<id>`, nút "Ghi chú" mở `<dialog>` sửa `note`.
 - Trong nhóm Giai đoạn 6: thêm 4 dòng Checkpoint (6A–6D), mỗi dòng 1 checkbox "Đạt"; tích → `passed` + `passedAt = hôm nay`; bỏ tích → `pending` + `passedAt = null`.
 
 ### F3 — Nhật ký `#/log`
@@ -461,6 +486,14 @@ Hiển thị đúng 6 thẻ số liệu theo thứ tự: (1) Tiến độ `x/30 
 - Bộ lọc trạng thái: Tất cả, Chưa giải đáp, Đã có câu trả lời. Mặc định "Chưa giải đáp". Danh sách sắp `date` giảm dần.
 - Mỗi câu hỏi là 1 thẻ: ngày · mã bài (hoặc "Chung") · nội dung · trạng thái. Nút "Ghi câu trả lời" mở `<dialog>` có `<textarea maxlength="2000">`; bấm "Lưu" → nếu nội dung sau `trim()` rỗng thì hiện "Không được để trống" dưới ô và không lưu; ngược lại `answer` = nội dung đã `trim()`, `status = "answered"`, `answeredAt = hôm nay`. Nút "Mở lại" (khi đã trả lời) → `status = "open"`, `answeredAt = null`, giữ nguyên `answer`. Nút Xóa (R9.1).
 - Đầu trang: "Chưa giải đáp: k câu".
+
+### F9 — Đọc bài học trực tiếp `#/lesson/<id>`
+- File bài học lấy theo quy ước cố định `./docs/lessons/<id>.md` qua `lessonDocPath(id)`. Không lưu bảng ánh xạ tên file trong `seed.js`.
+- Chống Path Traversal: chỉ gọi `fetch` khi `id` chỉ chứa `[0-9A-D.]` và nằm trong 30 bài của `LESSONS`; nếu mã sai, rỗng hoặc chứa ký tự lạ (ví dụ `../../index`) thì hiện "Không tìm thấy bài" và không phát sinh request mạng nào. Nếu bài hợp lệ nhưng chưa có file `.md` (HTTP 404) thì hiện thông báo bài học chưa được soạn nội dung kèm nút quay về Lộ trình.
+- Mục lục tự động trích từ các tiêu đề cấp 2 (`## `) thực tế ngoài khối code trong file Markdown. Mục lục và mọi liên kết nội bộ `#...` bắt buộc dùng `<button type="button">` gọi `element.scrollIntoView({ behavior: 'smooth' })`, giữ nguyên địa chỉ `#/lesson/<id>`.
+- Liên kết tương đối `./<mã-bài>.md` hoặc `<mã-bài>.md` trong bài được tự động đổi thành `#/lesson/<mã-bài>` nếu hợp lệ trong 30 bài; liên kết `.md` khác và `javascript:` chỉ hiển thị chữ thuần không gắn link.
+- Trạng thái tick ô checklist (Bảng Tự Nghiệm Thu) lưu theo chuỗi nội dung đã `trim()` của ô trong `lessons[i].checkedItems`. Nội dung `.md` đã tải được lưu vào `Map` theo mã bài; khi vẽ lại do `setState`, dựng đồng bộ từ `Map` (không `fetch` lại), khôi phục đúng `window.scrollY` trước đó và đặt lại focus vào đúng checkbox vừa tick với `{ preventScroll: true }`.
+- Sau mỗi `await fetch` và `await res.text()`, kiểm tra `parseLessonHash(window.location.hash) === lessonId` để chống race condition vẽ đè khi người dùng chuyển bài nhanh.
 
 ## 8. Giao diện & trải nghiệm
 
@@ -535,6 +568,12 @@ Hiển thị đúng 6 thẻ số liệu theo thứ tự: (1) Tiến độ `x/30 
 | T17 | `buildSummary` | today `"2026-12-06"`, fixture dựng sao cho ra đúng các số trong mẫu R7.5 (bài 1.1–2.4 done, 2.5 in_progress, tổng 1860 phút, 390 phút trong tuần, session 4 ngày liền 03–06/12, 7 drill done, 2 lỗi open, 5 thẻ đến hạn, 2 câu hỏi open đúng nội dung mẫu: câu bài 3.1 ngày 04/12 và câu chung ngày 05/12) → chuỗi trùng khớp từng dòng với mẫu |
 | T18 | `countByLayer` | layer `[2, 2, null, 5]` → `{1:0, 2:2, 3:0, 4:0, 5:1, 6:0, unknown:1}`; mảng rỗng → đủ 7 khóa đều 0 |
 | T19 | `validateQuestion` | text `"   "` → lỗi; text 501 ký tự → lỗi; ngày mai → lỗi; text hợp lệ + `lessonId: null` → ok |
+| T20 | `lessonDocPath` | `"1.1"` → `"./docs/lessons/1.1.md"`; `"9.9"`, `""`, `"../x"` → `null` |
+| T21 | `parseLessonHash` | `"#/lesson/2.5"` → `"2.5"`; `"#/lesson/"` và `"#/lessonx"` → `null` |
+| T22 | `parseMarkdown` | khối code rào 4 dấu huyền chứa rào 3 dấu huyền bên trong vẫn là 1 khối duy nhất |
+| T23 | `parseMarkdown` | bảng có ô chứa `\|` hiển thị thành `|`, số cột mọi dòng bằng nhau |
+| T24 | `parseInline` | link `javascript:alert(1)` bỏ liên kết chỉ giữ chữ; link `https://` và `./` hợp lệ giữ nguyên; link bài học `./1.2.md` hoặc `1.2.md` đổi thành `#/lesson/1.2`, link `.md` khác chỉ giữ chữ |
+| T25 | `parseMarkdown` | checklist `"- [ ] A"` và `"- [x] B"` ra 2 mục với trạng thái `checked` đúng |
 
 Hàm nào phụ thuộc "hôm nay" phải nhận tham số `today` (chuỗi `"YYYY-MM-DD"`) để test được; giá trị mặc định là `getToday()`.
 
@@ -550,9 +589,12 @@ Hàm nào phụ thuộc "hôm nay" phải nhận tham số `today` (chuỗi `"YY
 - [ ] AC8 Trong F12 → Application → Local Storage: sửa giá trị `studyhub:v1` thành `abc` → F5 → thấy banner khôi phục, có thêm khóa `studyhub:corrupt:...`.
 - [ ] AC9 F12 → Toggle device toolbar, chọn rộng 375px: không có thanh cuộn ngang ở trang (chỉ nav được cuộn ngang).
 - [ ] AC10 Chỉ dùng bàn phím (Tab, Enter, Space) đi được qua toàn bộ nav và form của F3.
-- [ ] AC11 `tests/index.html` chạy đủ T1–T19 và báo 0 fail.
+- [ ] AC11 `tests/index.html` chạy đủ T1–T25 và báo 0 fail.
 - [ ] AC12 Bản triển khai trên GitHub Pages chạy giống bản local (kiểm tra AC1, AC2).
 - [ ] AC13 Thêm 1 câu hỏi cho bài 3.1 → "Sao chép tóm tắt" có dòng `- [3.1] <nội dung>`; ghi câu trả lời → câu hỏi rời bộ lọc "Chưa giải đáp" và biến khỏi tóm tắt.
+- [ ] AC14 Mở `#/lesson/1.1`, tick 2 ô, F5 → vẫn đúng bài và đúng 2 ô đã tick; xuất sao lưu rồi nhập lại → vẫn giữ 2 ô.
+- [ ] AC15 Gõ `#/lesson/../../index` → hiện "Không tìm thấy bài", F12 Console không có lỗi đỏ, F12 Network không phát sinh request `fetch` nào.
+- [ ] AC16 Ở `#/lesson/1.1` cuộn xuống cuối bài, tick 1 ô → trang không nhảy lên đầu, F12 Network không có request tải lại `1.1.md`; bấm 1 mục trong mục lục → cuộn mượt tới đúng mục đó, địa chỉ trên trình duyệt vẫn giữ nguyên `#/lesson/1.1`.
 
 ## 12. Chia chặng (Milestones)
 
@@ -570,5 +612,6 @@ Agent viết toàn bộ code. Người dùng duyệt Kế hoạch và Walkthroug
 | M7 | Sổ lỗi + Drill + Sổ câu hỏi | F5, F6, F8 | js/core/progress.js (countByLayer), js/core/validate.js (validateQuestion), js/views/bugs.js, js/views/drills.js, js/views/questions.js | T18, T19; AC6 |
 | M8 | Cài đặt, sao lưu, khôi phục, tóm tắt | F7, R7 | js/core/summary.js, js/views/settings.js | T17; AC7, AC13 |
 | M9 | Rà soát a11y, responsive, AC1–AC13, README, triển khai GitHub Pages | AC12 | README.md, sửa lỗi | AC1–AC13 đều ĐẠT |
+| M10 | Đọc bài học trực tiếp trên web app ở `#/lesson/<id>` | F9, 5.3, R6.5, R7, R8 | js/core/route.js, markdown.js, js/ui/markdown-dom.js, js/views/roadmap-card.js, lesson.js, css/lesson.css, tests/markdown.test.js | T20–T25; AC14–AC16 |
 
 Mỗi chặng kết thúc khi người dùng gõ đúng câu `DUYỆT M<số>`.

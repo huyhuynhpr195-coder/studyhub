@@ -4,15 +4,8 @@ import { el } from '../ui/dom.js';
 import { showToast } from '../ui/toast.js';
 import { STAGES } from '../core/seed.js';
 import { getToday } from '../core/dates.js';
-import { applyLessonStatus, percentDone, lessonMinutes } from '../core/progress.js';
-
-const STATUS_LABELS = {
-  not_started: 'Chưa học',
-  in_progress: 'Đang học',
-  done: 'Xong',
-};
-
-const OVER_FLOOR_TEXT = 'Vượt sàn 3h — bình thường với bài nặng';
+import { applyLessonStatus, percentDone } from '../core/progress.js';
+import { STATUS_LABELS, buildLessonCard, buildCheckpointBox } from './roadmap-card.js';
 
 let selectedStage = 'all';
 let selectedStatus = 'all';
@@ -47,74 +40,6 @@ function buildFilterBar(onFilterChange) {
       el('label', { for: 'filter-status', class: 'form__label', text: 'Trạng thái' }),
       statusSelect,
     ]),
-  ]);
-}
-
-function buildLessonCard(lesson, sessions) {
-  const mins = lessonMinutes(sessions, lesson.id);
-  const hoursText = `${(mins / 60).toFixed(1)}h / ${lesson.baselineHours}h sàn`;
-  const selectId = `lesson-status-${lesson.id}`;
-  const statusSelect = el('select', {
-    id: selectId,
-    class: 'form__input form__input--compact',
-    'data-action': 'lesson-status',
-    'data-lesson-id': lesson.id,
-  }, Object.entries(STATUS_LABELS).map(([val, label]) => el('option', { value: val, text: label })));
-  statusSelect.value = lesson.status;
-
-  const metaItems = [el('span', { class: 'text-muted', text: hoursText })];
-  if (mins > lesson.baselineHours * 60) {
-    metaItems.push(el('span', { class: 'badge badge--neutral', text: OVER_FLOOR_TEXT }));
-  }
-
-  return el('article', { class: 'card lesson-card' }, [
-    el('div', { class: 'lesson-card__info' }, [
-      el('div', { class: 'lesson-card__top' }, [
-        el('span', { class: 'code-tag', text: lesson.id }),
-        el('h3', { class: 'lesson-card__title', text: lesson.title }),
-      ]),
-      el('div', { class: 'lesson-card__meta' }, metaItems),
-    ]),
-    el('div', { class: 'lesson-card__actions' }, [
-      el('label', { for: selectId, class: 'sr-only', text: `Trạng thái bài ${lesson.id}` }),
-      statusSelect,
-      el('button', {
-        type: 'button',
-        class: 'btn btn--ghost',
-        'data-action': 'open-note',
-        'data-lesson-id': lesson.id,
-        text: lesson.note ? 'Ghi chú *' : 'Ghi chú',
-      }),
-    ]),
-  ]);
-}
-
-function buildCheckpointBox(checkpoints) {
-  const items = checkpoints.map((cp) => {
-    const inputId = `checkpoint-${cp.id}`;
-    const checkbox = el('input', {
-      type: 'checkbox',
-      id: inputId,
-      'data-action': 'checkpoint-toggle',
-      'data-checkpoint-id': cp.id,
-    });
-    checkbox.checked = cp.status === 'passed';
-    const statusText = cp.status === 'passed' ? `Đạt (${cp.passedAt ?? ''})` : 'Chưa đạt';
-    return el('div', { class: 'checkpoint-row' }, [
-      el('label', { for: inputId, class: 'checkbox-label' }, [
-        checkbox,
-        `Checkpoint ${cp.id} — Đạt`,
-      ]),
-      el('span', {
-        class: cp.status === 'passed' ? 'badge badge--success' : 'badge badge--neutral',
-        text: statusText,
-      }),
-    ]);
-  });
-
-  return el('div', { class: 'card checkpoint-box' }, [
-    el('h3', { class: 'checkpoint-box__title', text: 'Checkpoint Giai đoạn 6 (6A–6D)' }),
-    ...items,
   ]);
 }
 
@@ -193,8 +118,18 @@ function attachListHandlers(listEl, container, state, setState) {
     }
   });
   listEl.addEventListener('click', (event) => {
-    const btn = event.target instanceof Element ? event.target.closest('[data-action="open-note"]') : null;
-    const lesson = btn ? state.lessons.find((item) => item.id === btn.dataset.lessonId) : null;
+    if (!(event.target instanceof Element)) {
+      return;
+    }
+    const openBtn = event.target.closest('[data-action="open-lesson"]');
+    if (openBtn instanceof HTMLElement && openBtn.dataset.lessonId) {
+      window.location.hash = `#/lesson/${openBtn.dataset.lessonId}`;
+      return;
+    }
+    const noteBtn = event.target.closest('[data-action="open-note"]');
+    const lesson = noteBtn instanceof HTMLElement
+      ? state.lessons.find((item) => item.id === noteBtn.dataset.lessonId)
+      : null;
     if (lesson) {
       openNoteDialog(container, lesson, setState);
     }

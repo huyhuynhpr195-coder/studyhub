@@ -1,8 +1,10 @@
 import { clear } from './ui/dom.js';
 import { initStore, getState, setState, onChange } from './store.js';
 import { showBanner } from './ui/toast.js';
+import { parseLessonHash, lessonDocPath } from './core/route.js';
 import { render as renderDashboard } from './views/dashboard.js';
 import { render as renderRoadmap } from './views/roadmap.js';
+import { render as renderLesson } from './views/lesson.js';
 import { render as renderLog } from './views/log.js';
 import { render as renderCards } from './views/cards.js';
 import { render as renderBugs } from './views/bugs.js';
@@ -13,7 +15,7 @@ import { render as renderSettings } from './views/settings.js';
 const DEFAULT_ROUTE = '#/dashboard';
 const RECOVERED_MSG = 'Dữ liệu cũ bị lỗi đã được sao lưu riêng; ứng dụng đã khởi tạo lại.';
 
-// Bảng ánh xạ route theo đúng SPEC 4.1
+// Bảng ánh xạ route cố định theo đúng SPEC 4.1
 const ROUTES = {
   '#/dashboard': { label: 'Tổng quan', render: renderDashboard },
   '#/roadmap': { label: 'Lộ trình', render: renderRoadmap },
@@ -37,12 +39,32 @@ function updateNavCurrent(activeHash) {
   }
 }
 
-// Render lại màn hình theo route hiện tại
+function resolveRoute(hash) {
+  if (ROUTES[hash]) {
+    return {
+      render: ROUTES[hash].render,
+      navHash: hash,
+      title: `${ROUTES[hash].label} · StudyHub`,
+    };
+  }
+  if (hash === '#/lesson' || hash.startsWith('#/lesson/')) {
+    const lessonId = parseLessonHash(hash);
+    const isValid = Boolean(lessonId && lessonDocPath(lessonId));
+    return {
+      render: renderLesson,
+      navHash: '#/roadmap',
+      title: isValid ? `Bài ${lessonId} · StudyHub` : 'Không tìm thấy bài · StudyHub',
+    };
+  }
+  return null;
+}
+
+// Render lại màn hình theo route hiện tại; chỉ focus #app khi thực sự đổi route
 function renderCurrentRoute(focusMain = false) {
   const hash = window.location.hash;
-  const route = ROUTES[hash];
+  const resolved = resolveRoute(hash);
 
-  if (!route) {
+  if (!resolved) {
     window.location.replace(DEFAULT_ROUTE);
     return;
   }
@@ -53,11 +75,14 @@ function renderCurrentRoute(focusMain = false) {
   }
 
   clear(appEl);
-  route.render(appEl, { state: getState(), setState });
-  updateNavCurrent(hash);
-  document.title = `${route.label} · StudyHub`;
   if (focusMain) {
-    appEl.focus();
+    window.scrollTo(0, 0);
+  }
+  resolved.render(appEl, { state: getState(), setState });
+  updateNavCurrent(resolved.navHash);
+  document.title = resolved.title;
+  if (focusMain) {
+    appEl.focus({ preventScroll: true });
   }
 }
 

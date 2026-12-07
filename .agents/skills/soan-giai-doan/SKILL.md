@@ -16,6 +16,6 @@ description: Soạn sẵn toàn bộ bài của một giai đoạn (Pha A), từ
    ngang bài đầu, không rút gọn. Lồng ~20% ôn tập nhắm vào các điểm yếu trong
    SAVE_POINT.md.
 6. Soạn xong mỗi bài: chạy 5-Point Pre-Flight Audit, sửa lỗi nếu có, lưu vào
-   `docs/lessons/<mã-bài>-<slug>.md`. Nếu file đã tồn tại thì KHÔNG ghi đè, phải hỏi tôi.
+   `docs/lessons/<mã-bài>.md`. Nếu file đã tồn tại thì KHÔNG ghi đè, phải hỏi tôi.
 7. Kết thúc: bảng tóm tắt các file đã tạo + kết quả audit từng bài.
    Không sửa SAVE_POINT.md, không commit.

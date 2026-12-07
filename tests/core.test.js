@@ -1,6 +1,6 @@
 // Bộ kiểm thử đơn vị cho lớp js/core/ theo SPEC mục 10
 
-import { test, assertEqual, printSummary } from './harness.js';
+import { test, assertEqual } from './harness.js';
 import { toLocalDateString, addDays, startOfWeek } from '../js/core/dates.js';
 import { createSeedState } from '../js/core/seed.js';
 import { validateSession, validateCard, validateBug, validateQuestion } from '../js/core/validate.js';
@@ -52,8 +52,12 @@ test('T10 validateCard từ chối front rỗng hoặc quá 200 ký tự', () =>
   assertEqual(validateCard({ ...base, front: 'a'.repeat(201) }, ctx).ok, false);
 });
 
-test('T11 isValidState phân biệt state hợp lệ và state hỏng', () => {
+test('T11 isValidState phân biệt state hợp lệ, dữ liệu cũ thiếu checkedItems và state hỏng', () => {
   assertEqual(isValidState(SEED), true);
+  const legacyLessons = SEED.lessons.map(({ checkedItems: _ignored, ...rest }) => rest);
+  assertEqual(isValidState({ ...SEED, lessons: legacyLessons }), true);
+  const badChecked = SEED.lessons.map((l, i) => (i === 0 ? { ...l, checkedItems: [123] } : l));
+  assertEqual(isValidState({ ...SEED, lessons: badChecked }), false);
   const { drills: _removed, ...noDrills } = SEED;
   assertEqual(isValidState(noDrills), false);
   assertEqual(isValidState({ ...SEED, schemaVersion: 2 }), false);
@@ -226,5 +230,3 @@ test('T17 buildSummary khớp từng dòng với mẫu SPEC R7.5', () => {
   ].join('\n');
   assertEqual(buildSummary(fixture, '2026-12-06'), expected);
 });
-
-printSummary();

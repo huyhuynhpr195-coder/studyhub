@@ -160,6 +160,7 @@ export function createSeedState(nowIso, todayYmd) {
       startedAt: null,
       completedAt: null,
       note: '',
+      checkedItems: [],
     })),
     checkpoints: CHECKPOINTS.map((id) => ({ id, status: 'pending', passedAt: null })),
     sessions: [],

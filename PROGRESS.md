@@ -9,3 +9,4 @@
 - M7 — Sổ lỗi + Drill + Sổ câu hỏi — đã duyệt 2026-12-07
 - M8 — Cài đặt, sao lưu, khôi phục, tóm tắt — đã duyệt 2026-12-07
 - M9 — Rà soát cuối, AC1–AC13, README, .gitignore, chuẩn bị GitHub Pages — đã duyệt 2026-12-07
+- M10 — Đọc bài học trực tiếp trên web app ở #/lesson/<id> (F9) — đã duyệt 2026-12-07

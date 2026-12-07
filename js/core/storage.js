@@ -6,6 +6,16 @@ import { createSeedState } from './seed.js';
 const STORAGE_KEY = 'studyhub:v1';
 const CORRUPT_PREFIX = 'studyhub:corrupt:';
 
+function isValidLessonCheckedItems(lesson) {
+  if (!lesson || typeof lesson !== 'object') {
+    return false;
+  }
+  if (lesson.checkedItems === undefined) {
+    return true;
+  }
+  return Array.isArray(lesson.checkedItems) && lesson.checkedItems.every((x) => typeof x === 'string');
+}
+
 /**
  * Kiểm tra cấu trúc một đối tượng AppState có hợp lệ theo SPEC R6.5 hay không.
  *
@@ -32,6 +42,9 @@ export function isValidState(obj) {
     return false;
   }
   if (obj.lessons.length !== 30 || obj.checkpoints.length !== 4 || obj.drills.length !== 26) {
+    return false;
+  }
+  if (!obj.lessons.every(isValidLessonCheckedItems)) {
     return false;
   }
   const goal = obj.settings?.weeklyGoalHours;
