@@ -13,7 +13,7 @@ import {
   currentLesson,
   streak,
 } from '../js/core/progress.js';
-import { dueQueue } from '../js/core/leitner.js';
+import { dueQueue, reviewCard, INTERVALS } from '../js/core/leitner.js';
 
 const SEED = createSeedState('2026-12-06T10:00:00.000Z', '2026-12-06');
 const LESSON_IDS = SEED.lessons.map((l) => l.id);
@@ -143,6 +143,22 @@ test('T8 dueQueue lấy tối đa 20 thẻ đến hạn đúng thứ tự và lo
   assertEqual(queue.some((c) => c.id === 'future'), false);
   assertEqual(queue[0].dueDate, '2026-12-01');
   assertEqual(JSON.stringify(cards), before);
+});
+
+test('T7 reviewCard cập nhật đúng hộp và ngày ôn kế tiếp mà không đổi thẻ gốc', () => {
+  assertEqual(INTERVALS, { 1: 1, 2: 2, 3: 4, 4: 8, 5: 16 });
+  const box5 = { id: 'c1', front: 'A', back: 'B', box: 5, dueDate: '2026-12-06', lastReviewedAt: null };
+  const afterRemember = reviewCard(box5, 'remember', '2026-12-06');
+  assertEqual(afterRemember.box, 5);
+  assertEqual(afterRemember.dueDate, '2026-12-22');
+  assertEqual(afterRemember.lastReviewedAt, '2026-12-06');
+  assertEqual(box5.dueDate, '2026-12-06');
+
+  const box3 = { id: 'c2', front: 'C', back: 'D', box: 3, dueDate: '2026-12-06', lastReviewedAt: null };
+  const afterForget = reviewCard(box3, 'forget', '2026-12-06');
+  assertEqual(afterForget.box, 1);
+  assertEqual(afterForget.dueDate, '2026-12-07');
+  assertEqual(box3.box, 3);
 });
 
 printSummary();

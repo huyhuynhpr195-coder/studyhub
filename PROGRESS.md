@@ -5,3 +5,4 @@
 - M3 — Lộ trình + 4 Checkpoint Giai đoạn 6 — đã duyệt 2026-12-07
 - M4 — Nhật ký buổi học — đã duyệt 2026-12-07
 - M5 — Bảng điều khiển (Tổng quan) — đã duyệt 2026-12-07
+- M6 — Flashcard Leitner — đã duyệt 2026-12-07
