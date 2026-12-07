@@ -81,9 +81,7 @@ function buildQuestionForm(ctx) {
 }
 
 function openAnswerDialog(container, question, setState) {
-  const input = el('textarea', {
-    id: 'q-answer-input', class: 'form__input', rows: '5', maxlength: '2000',
-  });
+  const input = el('textarea', { id: 'q-answer-input', class: 'form__input', rows: '5', maxlength: '2000' });
   input.value = question.answer ?? '';
   const errEl = el('p', { class: 'form__error', 'aria-live': 'polite' });
   const cancelBtn = el('button', { type: 'button', class: 'btn btn--ghost', text: 'Hủy' });
@@ -102,14 +100,8 @@ function openAnswerDialog(container, question, setState) {
   cancelBtn.addEventListener('click', close);
   saveBtn.addEventListener('click', () => {
     const trimmed = input.value.trim();
-    if (trimmed.length === 0) {
-      errEl.textContent = 'Không được để trống';
-      return;
-    }
-    if (trimmed.length > 2000) {
-      errEl.textContent = 'Tối đa 2000 ký tự';
-      return;
-    }
+    if (trimmed.length === 0) { errEl.textContent = 'Không được để trống'; return; }
+    if (trimmed.length > 2000) { errEl.textContent = 'Tối đa 2000 ký tự'; return; }
     close();
     const today = getToday();
     setState((prev) => ({

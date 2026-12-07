@@ -99,18 +99,20 @@ function openImportDialog(container, parsed, setState) {
   dialog.showModal();
 }
 
+function triggerBackupDownload(state) {
+  const json = JSON.stringify(state, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = el('a', { href: url, download: `studyhub-backup-${getToday()}.json` });
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function buildBackupSection(container, ctx) {
   const exportBtn = el('button', { type: 'button', class: 'btn btn--primary', text: 'Xuất sao lưu (.json)' });
-  exportBtn.addEventListener('click', () => {
-    const json = JSON.stringify(ctx.state, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = el('a', { href: url, download: `studyhub-backup-${getToday()}.json` });
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  });
+  exportBtn.addEventListener('click', () => triggerBackupDownload(ctx.state));
 
   const fileIn = el('input', {
     id: 'import-backup', type: 'file', accept: '.json,application/json', class: 'form__input',
@@ -122,11 +124,8 @@ function buildBackupSection(container, ctx) {
     if (!file) { return; }
     try {
       const parsed = JSON.parse(await file.text());
-      if (!isValidState(parsed)) {
-        errEl.textContent = 'File sao lưu không hợp lệ';
-      } else {
-        openImportDialog(container, parsed, ctx.setState);
-      }
+      if (!isValidState(parsed)) { errEl.textContent = 'File sao lưu không hợp lệ'; }
+      else { openImportDialog(container, parsed, ctx.setState); }
     } catch {
       errEl.textContent = 'File sao lưu không hợp lệ';
     }

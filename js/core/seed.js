@@ -125,6 +125,22 @@ export const SAMPLE_CARDS = [
   },
 ];
 
+function createInitialCard(card, nowIso, todayYmd) {
+  return {
+    id: crypto.randomUUID(),
+    front: card.front,
+    back: card.back,
+    etymology: '',
+    example: '',
+    tag: card.tag,
+    lessonId: card.lessonId,
+    box: 1,
+    dueDate: todayYmd,
+    createdAt: nowIso,
+    lastReviewedAt: null,
+  };
+}
+
 /**
  * Tạo đối tượng AppState khởi tạo từ dữ liệu seed theo SPEC 5.2–5.4.
  *
@@ -145,32 +161,11 @@ export function createSeedState(nowIso, todayYmd) {
       completedAt: null,
       note: '',
     })),
-    checkpoints: CHECKPOINTS.map((id) => ({
-      id,
-      status: 'pending',
-      passedAt: null,
-    })),
+    checkpoints: CHECKPOINTS.map((id) => ({ id, status: 'pending', passedAt: null })),
     sessions: [],
-    cards: SAMPLE_CARDS.map((card) => ({
-      id: crypto.randomUUID(),
-      front: card.front,
-      back: card.back,
-      etymology: '',
-      example: '',
-      tag: card.tag,
-      lessonId: card.lessonId,
-      box: 1,
-      dueDate: todayYmd,
-      createdAt: nowIso,
-      lastReviewedAt: null,
-    })),
+    cards: SAMPLE_CARDS.map((card) => createInitialCard(card, nowIso, todayYmd)),
     bugs: [],
-    drills: DRILLS.map((drill) => ({
-      ...drill,
-      done: false,
-      doneAt: null,
-      note: '',
-    })),
+    drills: DRILLS.map((drill) => ({ ...drill, done: false, doneAt: null, note: '' })),
     questions: [],
     settings: { weeklyGoalHours: 10 },
   };
