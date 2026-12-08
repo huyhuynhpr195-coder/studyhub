@@ -5,7 +5,7 @@
 | Thông tin | Giá trị |
 | :--- | :--- |
 | Vị trí trong repo | `docs/PROJECT_MAP.md` |
-| Phiên bản | 1.0 — 08/12/2026 |
+| Phiên bản | 1.5 — 08/12/2026 |
 | Dựng từ | 16 bài 2.5 → 6B.2 sau đợt soát chéo, đối chiếu đặc tả khóa trong `SKILL.md` |
 | Hồ sơ tiến độ thật | `docs/lessons/SAVE_POINT.md` (SAVE POINT trong bài sinh trước chỉ là mẫu) |
 
@@ -54,16 +54,16 @@
 
 1. Xem danh mục, chỉnh số lượng → thấy đơn giá bậc thang và quà được mở — `/` (5.1 ✅)
 2. Đặt nhanh: tên công ty, MST 10/13 số, số lượng ≥ MOQ — `/` (5.4 ✅)
-3. Xem danh sách đơn của mình — `/orders` (⚠️ 5.3, F5)
-4. Mở chi tiết đơn, nộp chứng từ khi đơn còn pending — `/orders/[id]` (⚠️ 5.3 và 5.4, F5 và F10; 🕒 6C.2 lưu lên R2)
+3. Xem danh sách đơn của mình — `/orders` (✅ 5.3, F5)
+4. Mở chi tiết đơn, nộp chứng từ khi đơn còn pending — `/orders/[id]` (✅ 5.3 và 5.4, F5 và F10; 🕒 6C.2 lưu lên R2)
 5. Hủy đơn pending của mình — 🕒 6D.1
 6. Không xem được đơn của công ty khác (403) — 🕒 6D.1
 
 **Manager (Checker — kế toán công nợ, kiểm duyệt đơn sỉ)**
 
-1. Xem mọi đơn của mọi công ty — `/orders` (⚠️ 5.3)
-2. Mở đơn, xem chứng từ — `/orders/[id]` (⚠️ 5.3; 🕒 6C.2)
-3. Duyệt đơn pending — ⚠️ 5.3 (mock), 🕒 6D.1 (thật). Từ chối đơn — 🕒 6D.1
+1. Xem mọi đơn của mọi công ty — `/orders` (✅ 5.3)
+2. Mở đơn, xem chứng từ — `/orders/[id]` (✅ 5.3; 🕒 6C.2)
+3. Duyệt đơn pending — ✅ 5.3 (mock), 🕒 6D.1 (thật). Từ chối đơn — 🕒 6D.1
 4. Bị chặn: đặt hàng (form khóa ở 5.4 ✅, API trả 403), tự duyệt đơn của chính mình (403)
 
 **Admin (quản trị hệ thống và đơn giá)**
@@ -110,8 +110,8 @@
 | `email` | `string` | `email` | `TEXT NOT NULL UNIQUE` | |
 | — | — | `password_hash` | `TEXT NULL` | Chỉ ở server; để `NULL` tới 6D.1, khi đó seed băm argon2 thật |
 | `fullName` (🕒 6D.1) | `string` | `full_name` | `TEXT NOT NULL` | Thêm vào `User` khi làm `GET /api/auth/me` |
-| `companyName` | `string` | `company_name` | `TEXT NOT NULL` | ⚠️ 6B.1 đang cho phép NULL (F1) |
-| — | — | `tax_id` | `TEXT NULL` | ⚠️ 6B.1 đang là `tax_code` (F1); chỉ ở server, dùng điền sẵn ô MST (tùy chọn) |
+| `companyName` | `string` | `company_name` | `TEXT NOT NULL` | ✅ 6B.1 đã khóa NOT NULL (F1) |
+| — | — | `tax_id` | `TEXT NULL` | ✅ 6B.1 đã đổi sang `tax_id` (F1); chỉ ở server, dùng điền sẵn ô MST (tùy chọn) |
 | `role` | `Role` | `role` | `TEXT CHECK` | |
 | `createdAt` | `string` | `created_at` | `TIMESTAMPTZ DEFAULT now()` | |
 
@@ -129,12 +129,12 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `string` | `id` | `UUID PK` | |
 | `sku` | `string` | `sku` | `TEXT NOT NULL UNIQUE` | |
-| `title` | `string` | `title` | `TEXT NOT NULL` | ⚠️ 6B.1/6B.2 đang là `name` (F1, F2) |
-| `categoryId` | `string` | `category_id` | `UUID FK → categories ON DELETE RESTRICT` | ⚠️ repo 6B.2 đang trả `categorySlug` (F3) |
+| `title` | `string` | `title` | `TEXT NOT NULL` | ✅ 6B.1/6B.2 đã đổi sang `title` (F1, F2) |
+| `categoryId` | `string` | `category_id` | `UUID FK → categories ON DELETE RESTRICT` | ✅ repo 6B.2 đã trả `categoryId` theo `Product` (F3) |
 | `retailPrice` | `number` | `retail_price` | `BIGINT CHECK (> 0)` | Giá lẻ, dùng khi chưa đạt bậc nào |
 | `moq` | `number` | `moq` | `INT CHECK (>= 1)` | |
 | `stock` | `number` | `stock` | `INT CHECK (>= 0)` | Tồn hiện tại |
-| `imageUrl` | `string \| null` | `image_url` | `TEXT NULL` | ⚠️ 4.2 đang ghi `string` (F8) |
+| `imageUrl` | `string \| null` | `image_url` | `TEXT NULL` | ✅ 4.2 đã cập nhật `string \| null` (F8) |
 | `deletedAt` | `string \| null` | `deleted_at` | `TIMESTAMPTZ NULL` | Xóa mềm |
 | `pricingTiers` | `PricingTier[]` | bảng `pricing_tiers` | 1-N | Đọc ra sắp xếp `min_qty` tăng dần |
 | `giftRule` | `GiftRule \| null` | bảng `gift_rules` | 1-N theo đặc tả | MVP: mỗi sản phẩm tối đa 1 quy tắc quà |
@@ -156,8 +156,8 @@
 | `id` | `string` | `id` | `UUID PK` | |
 | `productId` | `string` | `product_id` | `UUID FK → products ON DELETE CASCADE` | |
 | `minQty` | `number` | `min_qty` | `INT CHECK (>= 1)` | Ngưỡng mở quà |
-| `description` | `string` | `description` | `TEXT NOT NULL` | ⚠️ 6B đang là `gift_name` / `giftName` (F1, F2) |
-| `stock` | `number` | `stock` | `INT NOT NULL DEFAULT 0 CHECK (>= 0)` | ⚠️ 6B đang là `gift_stock` / `giftStock` (F1, F2) |
+| `description` | `string` | `description` | `TEXT NOT NULL` | ✅ 6B.1/6B.2 đã đổi sang `description` (F1, F2) |
+| `stock` | `number` | `stock` | `INT NOT NULL DEFAULT 0 CHECK (>= 0)` | ✅ 6B.1/6B.2 đã đổi sang `stock` (F1, F2) |
 
 ### 4.7. Order ↔ `orders`
 
@@ -166,11 +166,11 @@
 | `id` | `string` | `id` | `UUID PK` | |
 | `userId` | `string` | `user_id` | `UUID FK → users ON DELETE RESTRICT` | Người đặt (Maker) |
 | `companyName` | `string` | `company_name` | `TEXT NOT NULL` | |
-| `taxId` | `string` | `tax_id` | `TEXT NOT NULL` | ⚠️ 6B đang là `tax_code` (F1); Zod kiểm `^[0-9]{10}(-?[0-9]{3})?$` |
+| `taxId` | `string` | `tax_id` | `TEXT NOT NULL` | ✅ 6B.1/6B.2 đã đổi sang `tax_id` (F1); Zod kiểm `^[0-9]{10}(-?[0-9]{3})?$` |
 | `status` | `OrderStatus` | `status` | `TEXT` + `chk_orders_status` | |
 | `approvedBy` | `string \| null` | `approved_by` | `UUID NULL FK → users ON DELETE RESTRICT` | Ghi cả khi duyệt lẫn khi từ chối; `CONSTRAINT chk_orders_no_self_approve CHECK (approved_by IS NULL OR approved_by <> user_id)` |
 | `paymentProofUrl` | `string \| null` | `payment_proof_url` | `TEXT NULL` | |
-| `totalVnd` | `number` | `total_vnd` | `BIGINT CHECK (>= 0)` | ⚠️ 6B đang là `total_amount` (F1) |
+| `totalVnd` | `number` | `total_vnd` | `BIGINT CHECK (>= 0)` | ✅ 6B.1/6B.2 đã đổi sang `total_vnd` (F1) |
 | `createdAt` | `string` | `created_at` | `TIMESTAMPTZ DEFAULT now()` | |
 | `items` | `OrderItem[]` | bảng `order_items` | 1-N | |
 | `gifts` | `OrderGift[]` | bảng `order_gifts` | 1-N | |
@@ -195,7 +195,7 @@
 | `orderId` | `string` | `order_id` | `UUID FK → orders ON DELETE CASCADE` | Có index `idx_order_gifts_order_id` |
 | `giftRuleId` | `string` | `gift_rule_id` | `UUID FK → gift_rules ON DELETE RESTRICT` | |
 | `description` | `string` | — | — | Lấy qua JOIN `gift_rules` |
-| `quantity` | `number` | `quantity` | `INT NOT NULL DEFAULT 1 CHECK (>= 1)` | ⚠️ 4.2 chưa có trường này (F8) |
+| `quantity` | `number` | `quantity` | `INT NOT NULL DEFAULT 1 CHECK (>= 1)` | ✅ 4.2 đã thêm trường này (F8) |
 
 ### 4.10. Bảng chỉ có ở server (không export sang `@tgh/shared`)
 
@@ -246,11 +246,11 @@
 | 3 | `GET /api/categories` | Công khai | `200 { data: Category[] }` | `500` | — | 🕒 6C.1 💡 |
 | 4 | `POST /api/orders` | `orders:create` | `201 { data: Order }` | `400`, `401`, `403`, 🕒 `409` (hết hàng hoặc hết quà lúc trừ kho, ROLLBACK) | 4.3 ✅ | 6A.1 ✅ (RAM) → 🕒 6C.1 (transaction) |
 | 5 | `GET /api/orders` | `orders:read_own` (buyer: đơn mình) / `orders:read_all` | `200 { data: Order[] }` | `401` | 4.3 ✅ | 🕒 6C.1 hoặc 6D.1 (T1) |
-| 6 | `GET /api/orders/:id` | `orders:read_own` (chủ đơn) / `orders:read_all` | `200 { data: Order }` | `401`, `403` (IDOR), `404` | ⚠️ 4.3 (F7) | 🕒 6D.1 |
+| 6 | `GET /api/orders/:id` | `orders:read_own` (chủ đơn) / `orders:read_all` | `200 { data: Order }` | `401`, `403` (IDOR), `404` | 4.3 ✅ | 🕒 6D.1 |
 | 7 | `PATCH /api/orders/:id/approve` | `orders:approve` + không tự duyệt | `200 { data: Order }` | `401`, `403`, `404`, `409` | 4.3 ✅ | 🕒 6D.1 |
-| 8 | `PATCH /api/orders/:id/reject` | `orders:reject` + không tự từ chối | `200 { data: Order }` | `401`, `403`, `404`, `409` | ⚠️ 4.3 chỉ thêm dòng hợp đồng (F7) | 🕒 6D.1 |
-| 9 | `PATCH /api/orders/:id/cancel` | `orders:cancel_own` (chủ đơn) | `200 { data: Order }` | `401`, `403`, `404`, `409` | ⚠️ 4.3 chỉ thêm dòng hợp đồng (F7) | 🕒 6D.1 |
-| 10 | `POST /api/orders/:id/proof` | `orders:upload_proof` (chủ đơn, đơn pending) | `201 { data: { paymentProofUrl } }` | `400`, `401`, `403`, `404`, `409`, `413` | ⚠️ 4.3 (F7) | 🕒 6C.2 (R2) |
+| 8 | `PATCH /api/orders/:id/reject` | `orders:reject` + không tự từ chối | `200 { data: Order }` | `401`, `403`, `404`, `409` | 4.3 ✅ (chỉ dòng hợp đồng) | 🕒 6D.1 |
+| 9 | `PATCH /api/orders/:id/cancel` | `orders:cancel_own` (chủ đơn) | `200 { data: Order }` | `401`, `403`, `404`, `409` | 4.3 ✅ (chỉ dòng hợp đồng) | 🕒 6D.1 |
+| 10 | `POST /api/orders/:id/proof` | `orders:upload_proof` (chủ đơn, đơn pending) | `201 { data: { paymentProofUrl } }` | `400`, `401`, `403`, `404`, `409`, `413` | 4.3 ✅ | 🕒 6C.2 (R2) |
 | 11 | `POST /api/products` | `catalog:manage` | `201 { data: Product }` | `400`, `401`, `403`, `409` (trùng SKU) | — | 🕒 6C.1 💡 |
 | 12 | `PATCH /api/products/:id` | `catalog:manage` | `200 { data: Product }` | `400`, `401`, `403`, `404` | — | 🕒 6C.1 💡 |
 | 13 | `DELETE /api/products/:id` (xóa mềm) | `catalog:manage` | `200 { data: Product }` | `401`, `403`, `404` | 4.3 ✅ (chỉ dòng hợp đồng) | 🕒 6C.1 |
@@ -288,10 +288,10 @@
 
 | Route | Ai vào | Thành phần chính | Dữ liệu | Dựng ở | Nâng cấp |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `/` | Mọi người | `page.tsx` (Server) → `CatalogView` (Client) → thẻ sản phẩm + `QuantityTierPreview`; `QuickOrderForm` (chỉ buyer gửi được) | `GET /api/products` | 5.1 ✅ (đọc fixtures) | ⚠️ 5.3 tách `CatalogView` (F5); 5.4 ✅ `QuickOrderForm` (⚠️ F10 nhận `products` từ `CatalogView`); 🕒 6C.1 lọc, sắp xếp, phân trang; 🕒 6C.2 API thật |
+| `/` | Mọi người | `page.tsx` (Server) → `CatalogView` (Client) → thẻ sản phẩm + `QuantityTierPreview`; `QuickOrderForm` (chỉ buyer gửi được) | `GET /api/products` | 5.1 ✅ (đọc fixtures) | 5.3 ✅ tách `CatalogView` (F5); 5.4 ✅ `QuickOrderForm` (F10 nhận `products` từ `CatalogView`); 🕒 6C.1 lọc, sắp xếp, phân trang; 🕒 6C.2 API thật |
 | `/login` | Chưa đăng nhập | Nút đặt cookie demo | — | 5.2 ✅ | 🕒 6D.1 form email/mật khẩu; 🕒 6D.2 nút Google |
-| `/orders` | Có cookie (qua `proxy.ts`) | `OrdersTable`: buyer thấy đơn mình; manager/admin thấy tất cả + nút Duyệt | `GET /api/orders`, `PATCH .../approve` | 5.2 (khung trống) | ⚠️ 5.3 bảng + nút Duyệt (F5); 🕒 6D.1 nút Từ chối, dữ liệu và quyền thật |
-| `/orders/[id]` | Chủ đơn, manager, admin | Chi tiết đơn + `ProofDropzone` (buyer chủ đơn, đơn pending) | `GET /api/orders/:id`, `POST .../proof` | 5.2 (chỉ in mã đơn) | ⚠️ 5.3 dữ liệu (F5); ⚠️ 5.4 nộp chứng từ (F10); 🕒 6C.2 R2; 🕒 6D.1 chặn IDOR |
+| `/orders` | Có cookie (qua `proxy.ts`) | `OrdersTable`: buyer thấy đơn mình; manager/admin thấy tất cả + nút Duyệt | `GET /api/orders`, `PATCH .../approve` | 5.2 (khung trống) | 5.3 ✅ bảng + nút Duyệt (F5); 🕒 6D.1 nút Từ chối, dữ liệu và quyền thật |
+| `/orders/[id]` | Chủ đơn, manager, admin | Chi tiết đơn + `ProofDropzone` (buyer chủ đơn, đơn pending) | `GET /api/orders/:id`, `POST .../proof` | 5.2 (chỉ in mã đơn) | 5.3 ✅ dữ liệu (F5); 5.4 ✅ nộp chứng từ (F10); 🕒 6C.2 R2; 🕒 6D.1 chặn IDOR |
 | Header (`layout.tsx`) | Mọi người | Thanh chọn vai trò (mock) | `AuthContext` | 5.2 ✅ | 🕒 6D.1 thay bằng tên người dùng + Đăng xuất |
 | `/admin/*` | Admin | Chưa có trong lộ trình | Endpoint #11–17 | — | 💡 Quyết định ở 6C.1: làm màn hình hay chỉ kiểm bằng `curl` (T11) |
 
@@ -308,7 +308,7 @@
 | `cat-network` | `networking` | Thiết Bị Mạng | Cố ý không có sản phẩm → dùng thử trạng thái Empty |
 | `cat-acc` | `accessory` | Phụ Kiện B2B | |
 
-Nằm trong `MOCK_CATEGORIES` ở `shared/src/fixtures/products.ts` (⚠️ F7). Bản tĩnh `prototype/` (GĐ3) dùng id riêng và đã đóng băng, không cần sửa.
+Nằm trong `MOCK_CATEGORIES` ở `shared/src/fixtures/products.ts` (✅ F7). Bản tĩnh `prototype/` (GĐ3) dùng id riêng và đã đóng băng, không cần sửa.
 
 ### 8.2. Sản phẩm (giữ nguyên như fixtures 4.3)
 
@@ -318,7 +318,7 @@ Nằm trong `MOCK_CATEGORIES` ở `shared/src/fixtures/products.ts` (⚠️ F7).
 | `prod-002` | `MON-DELL-P27` | Màn hình Dell Pro 27 inch USB-C Hub | `cat-monitor` | 6.900.000 | 5 | 80 | 5 → 6.200.000 · 20 → 5.850.000 | 10, Cáp DisplayPort 1.4 chuẩn 4K, 0 (hết quà) | `null` |
 | `prod-003` | `OLD-MOUSE-01` | Chuột văn phòng mẫu cũ (Đã ngừng kinh doanh) | `cat-acc` | 450.000 | 10 | 0 | 10 → 380.000 | — | `2026-11-15T08:00:00.000Z` |
 
-Ảnh: `imageUrl` là `/C0078T01.JPG` (laptop, chuột) và `/C0121T01.JPG` (màn hình), file nằm trong `web/public/` (⚠️ F7 thêm dấu `/` ở đầu).
+Ảnh: `imageUrl` là `/C0078T01.JPG` (laptop, chuột) và `/C0121T01.JPG` (màn hình), file nằm trong `web/public/` (✅ F7 đã thêm dấu `/` ở đầu).
 
 ### 8.3. Người dùng
 
@@ -345,7 +345,7 @@ Quy tắc khi seed DB: tìm UUID theo `email` và `sku`; ghi `created_at` theo b
 
 | Kịch bản | Dữ liệu | Kết quả đúng | Kiểm ở bài |
 | :--- | :--- | :--- | :--- |
-| Giá bậc thang và tính bất biến | Bậc giá laptop lưu 10/5/30 | 3 → 19.900.000 (chưa đạt MOQ); 5 → 18.500.000; 10 → 17.900.000; 30 → 17.200.000; mảng gốc không đổi thứ tự | 3.1, 5.1, 6A.2 |
+| Giá bậc thang và tính bất biến | Bậc giá laptop lưu 10/5/30 | 3 → 19.900.000 (chưa đạt MOQ); 5 → 18.500.000; 10 → 17.900.000; 30 → 17.200.000; mảng gốc không đổi thứ tự | 3.1, 4.3, 5.1, 6A.2 |
 | Mở quà | Laptop, số lượng ≥ 10 | Mở "Đế tản nhiệt nhôm B2B" | 3.2, 5.1 |
 | Quà hết kho | Màn hình, số lượng ≥ 10 | Không mở quà | 3.2, 5.1 |
 | Xóa mềm | `OLD-MOUSE-01` | Không xuất hiện ở danh mục và API | 4.3, 6A.1, 6B.2 |
@@ -354,8 +354,8 @@ Quy tắc khi seed DB: tìm UUID theo `email` và `sku`; ghi `created_at` theo b
 | Dưới MOQ | Số lượng 2 | `400` từ server, lỗi hiện tại ô số lượng | 4.3, 5.4, 6A.1 |
 | Manager hoặc admin đặt hàng | `POST /api/orders` | `403` | 4.3, 🕒 6D.1 |
 | Tự duyệt | Mock: vai trò manager + `x-mock-user-id: user-buyer-1` duyệt `ord-001`. DB: admin nâng `buyer@minhphat.vn` lên manager rồi người đó duyệt `ord-001` | `403` | 4.3, 🕒 6D.1 |
-| Duyệt đơn đã duyệt | `ord-002` | `409` | 4.3, ⚠️ 5.3 |
-| IDOR | `user-buyer-1` xem `ord-003` | Danh sách không có `ord-003`; mở chi tiết trả `403` | 4.3 (danh sách), ⚠️ 4.3 (chi tiết), 🕒 6D.1 |
+| Duyệt đơn đã duyệt | `ord-002` | `409` | 4.3, 5.3 ✅ |
+| IDOR | `user-buyer-1` xem `ord-003` | Danh sách không có `ord-003`; mở chi tiết trả `403` | 4.3 ✅ (danh sách & chi tiết), 🕒 6D.1 |
 
 ---
 
@@ -364,7 +364,7 @@ Quy tắc khi seed DB: tìm UUID theo `email` và `sku`; ghi `created_at` theo b
 ### 9.1. Thư mục và cây repo đích
 
 - GĐ1–GĐ3: Windows, `C:\Users\huyhu\hoc-lap-trinh-web`.
-- Từ 4.1: WSL2, luôn là `~/projects/tech-gadget-hub-b2b`, **bất kể tên repo trên GitHub** (⚠️ F4).
+- Từ 4.1: WSL2, luôn là `~/projects/tech-gadget-hub-b2b`, **bất kể tên repo trên GitHub** (✅ F4).
 
 ```text
 ~/projects/tech-gadget-hub-b2b/
@@ -384,33 +384,33 @@ Quy tắc khi seed DB: tìm UUID theo `email` và `sku`; ghi `created_at` theo b
 │       ├── types.ts                             4.2
 │       ├── demo-types.ts                        4.2 (chạy thử)
 │       ├── schemas.ts                           4.3
-│       ├── fixtures/products.ts                 4.3 (MOCK_CATEGORIES ⚠️, MOCK_PRODUCTS, MOCK_ORDERS)
+│       ├── fixtures/products.ts                 4.3 (MOCK_CATEGORIES, MOCK_PRODUCTS, MOCK_ORDERS)
 │       ├── mocks/handlers.ts                    4.3
 │       ├── mocks/node.ts                        4.3
 │       ├── test-mock.ts                         4.3 (chạy thử)
-│       └── pricing.ts                           5.1
+│       └── pricing.ts                           4.3
 ├── web/                                         Next.js 16 (5.1)
-│   ├── .env.example                             ⚠️ 5.3 (F5)
+│   ├── .env.example                             5.3
 │   ├── next.config.ts                           5.1
 │   ├── public/                                  ảnh .JPG (5.1), mockServiceWorker.js (5.3)
 │   └── src/
 │       ├── proxy.ts                             5.2
 │       ├── app/layout.tsx                       5.1 → 5.2 (AuthProvider) → 5.3 (Providers)
 │       ├── app/globals.css                      5.1 (@theme)
-│       ├── app/page.tsx                         5.1 → ⚠️ 5.3
+│       ├── app/page.tsx                         5.1 → 5.3
 │       ├── app/login/page.tsx                   5.2
-│       ├── app/orders/page.tsx                  5.2 → ⚠️ 5.3
-│       ├── app/orders/[id]/page.tsx             5.2 → ⚠️ 5.3 → ⚠️ 5.4
+│       ├── app/orders/page.tsx                  5.2 → 5.3
+│       ├── app/orders/[id]/page.tsx             5.2 → 5.3 → 5.4
 │       ├── context/AuthContext.tsx              5.2
 │       ├── lib/api-client.ts                    5.3
 │       ├── mocks/browser.ts                     5.3
-│       ├── hooks/useCatalogAndOrders.ts         5.3 (+ useOrderQuery ⚠️ 5.3, upload ⚠️ 5.4)
+│       ├── hooks/useCatalogAndOrders.ts         5.3 (+ useOrderQuery 5.3, upload 5.4)
 │       └── components/
 │           ├── QuantityTierPreview.tsx          5.1
 │           ├── SearchFocusBox.tsx               5.2
 │           ├── Providers.tsx                    5.3
-│           ├── CatalogView.tsx                  ⚠️ 5.3 (F5)
-│           ├── OrdersTable.tsx                  ⚠️ 5.3 (F5)
+│           ├── CatalogView.tsx                  5.3
+│           ├── OrdersTable.tsx                  5.3
 │           ├── ProofDropzone.tsx                5.4
 │           ├── QuickOrderForm.tsx               5.4
 │           └── ui/                              5.4 (shadcn: button, input, card, badge)
@@ -432,7 +432,7 @@ Quy tắc khi seed DB: tìm UUID theo `email` và `sku`; ghi `created_at` theo b
         └── repositories/products.repo.ts (+ .test.ts)   6B.2
 ```
 
-`DESIGN_SPEC.md` nằm ở `prototype/DESIGN_SPEC.md` từ sau 4.1 (⚠️ 5.1 ghi rõ đường dẫn này, F9).
+`DESIGN_SPEC.md` nằm ở `prototype/DESIGN_SPEC.md` từ sau 4.1 (✅ 5.1 đã ghi rõ đường dẫn này, F9).
 
 ### 9.2. Cổng
 
@@ -470,7 +470,7 @@ Chỉ commit `.env.example`, không bao giờ commit `.env` hay `.env.local`.
 | `shared` | `typecheck` | `tsc --noEmit` | 4.1 |
 | `web` | `dev` / `build` / `start` / `lint` | Do `create-next-app` tạo | 5.1 |
 | `api` | `typecheck` | `tsc --noEmit` | 6A.1 |
-| `api` | `dev` | `tsx watch --env-file=.env src/server.ts` | ⚠️ 6A.1 (F13) |
+| `api` | `dev` | `tsx watch --env-file=.env src/server.ts` | 6A.1 ✅ (F13) |
 | `api` | `test` | `vitest run` | 6A.2 |
 | `api` | `db:migrate:up` / `db:migrate:down` | `node-pg-migrate up -m migrations` / `node-pg-migrate down -m migrations` | 6B.2 |
 | `api` | `db:seed` | `tsx src/db/seed.ts` (cờ: `-- --reset`, `-- --help`) | 6B.2 |
@@ -488,88 +488,88 @@ Luôn chạy lệnh ở thư mục gốc kèm `-w`; cờ riêng của script đ�
 - Nhận: `web/index.html`, `web/styles.css` (2.1–2.4)
 - Tạo/sửa: `web/styles.css` (BEM `.product-card`), `web/index.html`
 - Giao: thẻ sản phẩm chuẩn → 3.2 (DOM), 5.1 (dịch sang Tailwind); repo có `origin` → 4.1 (clone)
-- Cần sửa: F12
+- Trạng thái: ✅ Đã soát đạt (F12)
 
 **3.1 — Biến, hàm, closure, spread, `?.` `??`, 7 phương thức mảng**
 - Tạo: `web/pricing-engine.js` (3 sản phẩm mẫu, tính giá bậc thang)
-- Giao: luật giá → `shared/src/pricing.ts` (5.1); 3 sản phẩm → fixtures (4.3)
-- Cần sửa: F12
+- Giao: luật giá → `shared/src/pricing.ts` (4.3); 3 sản phẩm → fixtures (4.3)
+- Trạng thái: ✅ Đã soát đạt (F12)
 
 **3.2 — DOM, event delegation, ES Modules**
 - Tạo/sửa: `web/catalog-ui.js`, `web/index.html`, `web/pricing-engine.js` (export)
 - Giao: cách hiển thị giá và mở quà → `QuantityTierPreview` (5.1)
-- Cần sửa: F12, F16
+- Trạng thái: ✅ Đã soát đạt (F12, F16)
 
 **3.3 — Form, FormData, xem trước file, localStorage**
 - Tạo: `web/order-form.js`
 - Giao: luật form và regex MST → `CreateOrderSchema` (4.3); xem trước file → `ProofDropzone` (5.4); mô phỏng vai trò → `AuthContext` (5.2)
-- Cần sửa: F12, F16
+- Trạng thái: ✅ Đã soát đạt (F12, F16)
 
 **3.4 — Event Loop, Promise, async/await, fetch**
-- Tạo/sửa: `web/catalog-loader.js`, `web/products.json`, `web/catalog-ui.js` (nút lọc)
-- Giao: mẫu `fetch` + `try/catch` → `apiFetch` (5.3); ⚠️ lớp lỗi tự định nghĩa → `ApiHttpError` (5.3), `AppError` (6A.1)
-- Cần sửa: F11, F12, F16
+- Tạo/sửa: `web/catalog-loader.js` (`HttpError`), `web/products.json`, `web/catalog-ui.js` (nút lọc)
+- Giao: mẫu `fetch` + `try/catch` → `apiFetch` (5.3); ✅ lớp lỗi tự định nghĩa `HttpError` → `ApiHttpError` (5.3), `AppError` (6A.1)
+- Trạng thái: ✅ Đã soát đạt (F11, F12, F16)
 
 ### Giai đoạn 4 (WSL2, TypeScript, hợp đồng)
 
 **4.1 — WSL2, nvm, ESLint/Prettier, monorepo**
 - Tạo: `.gitattributes`, `.gitignore`, `.prettierrc`, `.prettierignore`, `eslint.config.mjs`, `package.json` gốc, `shared/package.json`, `shared/tsconfig.json`; `git mv web prototype`
 - Giao: thư mục cố định `~/projects/tech-gadget-hub-b2b`; workspace `@tgh/shared`
-- Cần sửa: F4, F12
+- Trạng thái: ✅ Đã soát đạt (F4, F12)
 
 **4.2 — TypeScript cốt lõi**
 - Tạo: `shared/src/types.ts`, `shared/src/demo-types.ts`
 - Giao: toàn bộ kiểu ở Mục 4 → 4.3, 5.x, 6x
-- Cần sửa: F8, F12
+- Trạng thái: ✅ Đã soát đạt (F8, F12)
 
-**4.3 — Hợp đồng REST, Zod, MSW (node)**
-- Tạo: `shared/src/schemas.ts`, `shared/src/fixtures/products.ts`, `shared/src/mocks/handlers.ts`, `shared/src/mocks/node.ts`, `shared/src/test-mock.ts`
-- Giao: `CreateOrderSchema` → 5.4, 6A.1; `MOCK_*` → 5.1, 6A.1, 6A.2, 6B.2; `handlers` → 5.3
-- Cần sửa: F6, F7, F12
+**4.3 — Hợp đồng REST, Zod, `pricing.ts`, MSW (node)**
+- Tạo: `shared/src/schemas.ts`, `shared/src/pricing.ts`, `shared/src/fixtures/products.ts`, `shared/src/mocks/handlers.ts`, `shared/src/mocks/node.ts`, `shared/src/test-mock.ts`
+- Giao: `CreateOrderSchema` → 5.4, 6A.1; `resolveUnitPrice` & `formatVnd` → 5.1, 6A.1, 6A.2, 6B.2; `MOCK_*` → 5.1, 6A.1, 6A.2, 6B.2; `handlers` → 5.3
+- Trạng thái: ✅ Đã soát đạt (F6, F7, F12)
 
 ### Giai đoạn 5 (Next.js 16, mock bằng MSW)
 
 **5.1 — App Router, Server/Client Component, Tailwind v4**
-- Tạo: `web/` (create-next-app), `shared/src/pricing.ts`, `web/next.config.ts`, `web/src/app/globals.css`, `web/src/components/QuantityTierPreview.tsx`, `web/src/app/page.tsx`, ảnh trong `web/public/`
-- Giao: `resolveUnitPrice` → 6A.1, 6A.2, 6B.2 (seed); trang danh mục → 5.3
-- Cần sửa: F9, F12
+- Tạo: `web/` (create-next-app), `web/next.config.ts`, `web/src/app/globals.css`, `web/src/components/QuantityTierPreview.tsx`, `web/src/app/page.tsx`, ảnh trong `web/public/` (import sẵn `@tgh/shared/pricing` từ 4.3)
+- Giao: trang danh mục & khung Next.js 16 → 5.2, 5.3
+- Trạng thái: ✅ Đã soát đạt (F9, F12)
 
 **5.2 — Routing, `proxy.ts`, hooks cốt lõi**
 - Tạo: `web/src/proxy.ts`, `web/src/context/AuthContext.tsx`, `web/src/app/login/page.tsx`, `web/src/app/orders/page.tsx` (khung), `web/src/app/orders/[id]/page.tsx` (khung), `web/src/components/SearchFocusBox.tsx`; sửa `layout.tsx`
 - Giao: cookie `tgh_session` → 6D.1 phải dùng đúng tên; `user`, `role` → `apiFetch` (5.3)
-- Cần sửa: F12
+- Trạng thái: ✅ Đã soát đạt (F12)
 
 **5.3 — Data fetching, TanStack Query, MSW browser**
-- Tạo: `web/src/lib/api-client.ts`, `web/src/mocks/browser.ts`, `web/src/components/Providers.tsx`, `web/src/hooks/useCatalogAndOrders.ts`, `web/public/mockServiceWorker.js`, `web/.env.local`; ⚠️ thêm `CatalogView.tsx`, `OrdersTable.tsx`, dữ liệu cho `/orders/[id]`, `web/.env.example`
+- Tạo: `web/src/lib/api-client.ts`, `web/src/mocks/browser.ts`, `web/src/components/Providers.tsx`, `web/src/hooks/useCatalogAndOrders.ts`, `web/public/mockServiceWorker.js`, `web/.env.local`, `web/.env.example`, `CatalogView.tsx`, `OrdersTable.tsx`, dữ liệu cho `/orders/[id]`
 - Giao: `apiFetch` và các hook → 5.4, 6C.2 (đổi URL)
-- Cần sửa: F5, F12
+- Trạng thái: ✅ Đã soát đạt (F5, F12)
 
 **5.4 — React Hook Form + Zod, Shadcn UI, ProofDropzone**
-- Tạo: `web/src/components/ui/*`, `ProofDropzone.tsx`, `QuickOrderForm.tsx`; ⚠️ nộp chứng từ ở `/orders/[id]`; ⚠️ bản demo cuối GĐ5
+- Tạo: `web/src/components/ui/*`, `ProofDropzone.tsx`, `QuickOrderForm.tsx`; nộp chứng từ ở `/orders/[id]`; bản demo cuối GĐ5
 - Giao: form đặt hàng → 6C.2 (API thật); dropzone → 6C.2 (R2)
-- Cần sửa: F10, F12
+- Trạng thái: ✅ Đã soát đạt (F10, F12)
 
 ### Giai đoạn 6A–6B (Express, Docker, PostgreSQL)
 
 **6A.1 — Express 5, pino, Zod, CORS, `/health`**
 - Tạo: `api/package.json`, `api/tsconfig.json`, `api/.env.example`, `config/env.ts`, `services/orders.service.ts`, `controllers/orders.controller.ts`, `middlewares/error-handler.ts`, `routes/orders.routes.ts`, `server.ts`
 - Giao: `GET /api/products`, `POST /api/orders` (RAM) → 6A.2 (test), 🕒 6C.1 (đổi sang DB)
-- Cần sửa: F12, F13
+- Trạng thái: ✅ Đã soát đạt (F12, F13)
 
 **6A.2 — Vitest + Supertest, CI, Mini-Checkpoint 6A**
 - Tạo: `api/src/app.ts` (`createApp`), sửa `server.ts`, `services/pricing.service.test.ts`, `routes/orders.api.test.ts`, `.github/workflows/ci.yml`
 - Giao: khung test → `products.repo.test.ts` (6B.2); CI → mọi bài sau
-- Cần sửa: F12, F15
+- Trạng thái: ✅ Đã soát đạt (F12, F15)
 
 **6B.1 — Docker, PostgreSQL, lược đồ 10 bảng**
 - Tạo: `docker-compose.yml`, `api/db/schema.sql` (tạm)
 - Giao: lược đồ → migration (6B.2)
-- Cần sửa: F1
+- Trạng thái: ✅ Đã soát đạt (F1)
 
 **6B.2 — Migration, Seed CLI, `pg` Pool, Mini-Checkpoint 6B**
 - Tạo: `api/migrations/<timestamp>_init-schema.sql`, `db/pool.ts`, `db/seed.ts`, `repositories/products.repo.ts` (+ test); sửa `config/env.ts`, `.env.example`; xóa `api/db/schema.sql`
 - Giao: `pool` + `products.repo` → 🕒 6C.1; seed → mọi bài sau
-- Cần sửa: F2, F3, F14
+- Trạng thái: ✅ Đã soát đạt (F2, F3, F14)
 
 ### 🕒 Bài chưa viết (khung theo SKILL và bản đồ này)
 
@@ -597,7 +597,7 @@ Luôn chạy lệnh ở thư mục gốc kèm `-w`; cờ riêng của script đ�
 - [ ] Trong `shared/`, chạy `npx tsx src/test-mock.ts` in đủ các ca: danh mục ẩn chuột; buyer đặt `201`; manager và admin đặt `403`; vai trò rác `401`; duyệt: buyer `403`, tự duyệt `403`, `ord-002` trả `409`, manager duyệt `ord-001` trả `200`.
 - [ ] `npm run typecheck -w @tgh/shared` xanh.
 
-### GĐ5 — cuối bài 5.4 (MSW bật) ⚠️ F10 thêm phần này vào bài
+### GĐ5 — cuối bài 5.4 (MSW bật) ✅
 Buyer:
 - [ ] `/` có 2 sản phẩm (chuột bị ẩn); laptop số lượng 10 → 17.900.000 kèm quà; màn hình số lượng 20 → 5.850.000, không có quà vì hết.
 - [ ] Đặt nhanh: MST `12345` → lỗi tại ô và tab Network không có request; số lượng 2 → lỗi MOQ từ server hiện tại ô số lượng; đơn hợp lệ → `201`, form tự reset.
@@ -658,22 +658,22 @@ ORDER BY o.created_at;
 
 | Mã | Mức | Bài | Việc cần làm | Xong |
 | :--- | :--- | :--- | :--- | :--- |
-| F1 | 🔴 | 6B.1 | Đổi tên cột theo Mục 4: `products.title`; `gift_rules.description`, `gift_rules.stock`; `orders.tax_id`, `orders.total_vnd`; `users.tax_id`; `users.company_name` NOT NULL. Sửa đồng bộ lệnh thử SoD (Chặng 1 bước 5), 4.B, câu hỏi, cheat sheet. Ghi chú: `gift_rules` là 1-N theo đặc tả, nhưng MVP chỉ tạo tối đa 1 quy tắc mỗi sản phẩm | [ ] |
-| F2 | 🔴 | 6B.2 | Migration theo lược đồ F1. `seed.ts` đọc `p.title`, `p.giftRule.description`, `p.giftRule.stock`; nạp đúng Mục 8 (4 danh mục từ `MOCK_CATEGORIES`, 3 sản phẩm, 4 người dùng, 3 đơn, `created_at` theo bảng); đơn giá tính bằng `resolveUnitPrice`; quà chỉ gắn khi đạt `min_qty` và còn quà; không trừ kho; `password_hash` để `NULL` tới 6D.1; SAVE POINT ghi "6A: [điền sau khi thi]" | [ ] |
-| F3 | 🔴 | 6B.2 | `products.repo.ts` trả kiểu `Product` của `@tgh/shared`, bỏ `ProductWithDetails`; đổi `deleted_at` bằng `toISOString()`; thêm bảng "pg trả kiểu gì" vào Mục 2.3 (BIGINT/NUMERIC → `string`, TIMESTAMPTZ → `Date`, INT → `number`); thêm 1 câu "6C.1 thay `listActiveProducts()` bằng repo" | [ ] |
-| F4 | 🔴 | 4.1 | Clone vào thư mục cố định: `git clone https://github.com/<user>/<repo>.git ~/projects/tech-gadget-hub-b2b`; mọi URL GitHub Pages dùng `<repo>` | [ ] |
-| F5 | 🔴 | 5.3 | (a) `page.tsx` giữ là Server Component, render `<CatalogView />` (Client) gọi `useProductsQuery()` + Skeleton/Error/Empty; (b) `OrdersTable` cho `/orders`: buyer thấy đơn mình, manager/admin thấy tất cả, nút Duyệt cho đơn pending không phải của mình, hiện lỗi `403`/`409` từ `ApiHttpError`; (c) `useOrderQuery(id)` và `/orders/[id]` hiện chi tiết đơn; (d) thêm `web/.env.example`. Phải có code khung + TODO, không chỉ một câu dặn | [ ] |
-| F6 | 🔴 | 4.3 | Handler dùng kho đơn trong RAM `ordersStore` (khởi tạo từ `MOCK_ORDERS`): POST thêm đơn, approve thay đơn (gán lại mảng mới, không sửa tại chỗ). Thiếu bước này thì ở GĐ5 tạo hay duyệt xong, danh sách vẫn không đổi. Cập nhật lời dặn của TODO 3 và TODO 4 | [ ] |
-| F7 | 🟠 | 4.3 | Hợp đồng thêm dòng #6, #8, #9, #10 và nhóm #11–22 (ghi rõ bài làm thật); handler viết sẵn cho `GET /api/orders/:id` và `POST /api/orders/:id/proof` (không tính vào 4 TODO); thêm `MOCK_CATEGORIES`; `MOCK_ORDERS` theo Mục 8.4 (`ord-001` tổng 179.000.000, có items và gifts; thêm `ord-003`); `imageUrl` đổi thành `/C0078T01.JPG` | [ ] |
-| F8 | 🟠 | 4.2 | `Product.imageUrl: string \| null`; `OrderGift` thêm `quantity: number`; ghi chú `fullName` sẽ thêm ở 6D.1 | [ ] |
-| F9 | 🟠 | 5.1 | Ảnh dùng thẳng `product.imageUrl` (không ghép `/`), nếu `null` thì hiện khung xám; ghi rõ đường dẫn `prototype/DESIGN_SPEC.md` | [ ] |
-| F10 | 🟠 | 5.4 | Chuyển `ProofDropzone` sang `/orders/[id]` (buyer chủ đơn, đơn pending); mutation gửi `FormData` (không tự đặt `Content-Type`), hiện trạng thái đang tải. `QuickOrderForm` chỉ gửi JSON, nhận `products` từ `CatalogView`, tạo xong gọi `invalidateQueries(['orders'])`. Thêm "Bản demo cuối GĐ5" (Mục 11) | [ ] |
-| F11 | 🟠 | 3.4 | Dạy `class`, `extends Error`, `constructor`/`super`, `instanceof` (ví dụ `class HttpError` khi `!res.ok`), vì 5.3 và 6A.1 dùng mà chưa bài nào dạy | [ ] |
-| F12 | 🟠 | 2.5 → 6A.2 (14 bài) | SAVE POINT theo luật R5: dòng commit là chỗ trống `[Dán kết quả git log --oneline -15 thực tế]`; mục 4 và 6 ghi "mục tiêu sau bài", điền số liệu thật khi nộp bài | [ ] |
-| F13 | 🟡 | 6A.1 | Thêm script `"dev": "tsx watch --env-file=.env src/server.ts"`; đơn tạo trong RAM dùng `userId: 'user-buyer-1'` thay cho `demo-buyer-6a` | [ ] |
-| F14 | 🟡 | 6B.2 | Giải thích vì sao thêm `dotenv`: node-pg-migrate và CLI seed đọc `.env` qua dotenv, khác cờ `--env-file` mà server dùng | [ ] |
-| F15 | 🟡 | 6A.2 | Hoặc thêm typescript-eslint cho `api/` và `shared/`, hoặc ghi rõ lint ở gốc chỉ quét JS, còn TypeScript được kiểm bằng typecheck | [ ] |
-| F16 | 🟡 | 3.2, 3.3, 3.4 | Ghi chú số Drill: bài 3.2 làm Drill 3.3 (TypeError); bài 3.4 làm Drill 3.2 (CORS, cần `fetch` trước); bài 3.3 làm drill localStorage | [ ] |
+| F1 | 🔴 | 6B.1 | Đổi tên cột theo Mục 4: `products.title`; `gift_rules.description`, `gift_rules.stock`; `orders.tax_id`, `orders.total_vnd`; `users.tax_id`; `users.company_name` NOT NULL. Sửa đồng bộ lệnh thử SoD (Chặng 1 bước 5), 4.B, câu hỏi, cheat sheet. Ghi chú: `gift_rules` là 1-N theo đặc tả, nhưng MVP chỉ tạo tối đa 1 quy tắc mỗi sản phẩm | [x] |
+| F2 | 🔴 | 6B.2 | Migration theo lược đồ F1. `seed.ts` đọc `p.title`, `p.giftRule.description`, `p.giftRule.stock`; nạp đúng Mục 8 (4 danh mục từ `MOCK_CATEGORIES`, 3 sản phẩm, 4 người dùng, 3 đơn, `created_at` theo bảng); đơn giá tính bằng `resolveUnitPrice`; quà chỉ gắn khi đạt `min_qty` và còn quà; không trừ kho; `password_hash` để `NULL` tới 6D.1; SAVE POINT ghi "6A: [điền sau khi thi]" | [x] |
+| F3 | 🔴 | 6B.2 | `products.repo.ts` trả kiểu `Product` của `@tgh/shared`, bỏ `ProductWithDetails`; đổi `deleted_at` bằng `toISOString()`; thêm bảng "pg trả kiểu gì" vào Mục 2.3 (BIGINT/NUMERIC → `string`, TIMESTAMPTZ → `Date`, INT → `number`); thêm 1 câu "6C.1 thay `listActiveProducts()` bằng repo" | [x] |
+| F4 | 🔴 | 4.1 | Clone vào thư mục cố định: `git clone https://github.com/<user>/<repo>.git ~/projects/tech-gadget-hub-b2b`; mọi URL GitHub Pages dùng `<repo>` | [x] |
+| F5 | 🔴 | 5.3 | (a) `page.tsx` giữ là Server Component, render `<CatalogView />` (Client) gọi `useProductsQuery()` + Skeleton/Error/Empty; (b) `OrdersTable` cho `/orders`: buyer thấy đơn mình, manager/admin thấy tất cả, nút Duyệt cho đơn pending không phải của mình, hiện lỗi `403`/`409` từ `ApiHttpError`; (c) `useOrderQuery(id)` và `/orders/[id]` hiện chi tiết đơn; (d) thêm `web/.env.example`. Phải có code khung + TODO, không chỉ một câu dặn | [x] |
+| F6 | 🔴 | 4.3 | Handler dùng kho đơn trong RAM `ordersStore` (khởi tạo từ `MOCK_ORDERS`): POST thêm đơn, approve thay đơn (gán lại mảng mới, không sửa tại chỗ). Thiếu bước này thì ở GĐ5 tạo hay duyệt xong, danh sách vẫn không đổi. Cập nhật lời dặn của TODO 3 và TODO 4 | [x] |
+| F7 | 🟠 | 4.3 | Hợp đồng thêm dòng #6, #8, #9, #10 và nhóm #11–22 (ghi rõ bài làm thật); handler viết sẵn cho `GET /api/orders/:id` và `POST /api/orders/:id/proof` (không tính vào 4 TODO); thêm `MOCK_CATEGORIES`; `MOCK_ORDERS` theo Mục 8.4 (`ord-001` tổng 179.000.000, có items và gifts; thêm `ord-003`); `imageUrl` đổi thành `/C0078T01.JPG` | [x] |
+| F8 | 🟠 | 4.2 | `Product.imageUrl: string \| null`; `OrderGift` thêm `quantity: number`; ghi chú `fullName` sẽ thêm ở 6D.1 | [x] |
+| F9 | 🟠 | 5.1 | Ảnh dùng thẳng `product.imageUrl` (không ghép `/`), nếu `null` thì hiện khung xám; ghi rõ đường dẫn `prototype/DESIGN_SPEC.md` | [x] |
+| F10 | 🟠 | 5.4 | Chuyển `ProofDropzone` sang `/orders/[id]` (buyer chủ đơn, đơn pending); mutation gửi `FormData` (không tự đặt `Content-Type`), hiện trạng thái đang tải. `QuickOrderForm` chỉ gửi JSON, nhận `products` từ `CatalogView`, tạo xong gọi `invalidateQueries(['orders'])`. Thêm "Bản demo cuối GĐ5" (Mục 11) | [x] |
+| F11 | 🟠 | 3.4 | Dạy `class`, `extends Error`, `constructor`/`super`, `instanceof` (ví dụ `class HttpError` khi `!res.ok`), vì 5.3 và 6A.1 dùng mà chưa bài nào dạy | [x] |
+| F12 | 🟠 | 2.5 → 6A.2 (14 bài) | SAVE POINT theo luật R5: dòng commit là chỗ trống `[Dán kết quả git log --oneline -15 thực tế]`; mục 4 và 6 ghi "mục tiêu sau bài", điền số liệu thật khi nộp bài. Đã đạt đủ 14 bài (2.5 → 6A.2; 6B.1 và 6B.2 đã đúng luật R5) | [x] |
+| F13 | 🟡 | 6A.1 | Thêm script `"dev": "tsx watch --env-file=.env src/server.ts"`; đơn tạo trong RAM dùng `userId: 'user-buyer-1'` thay cho `demo-buyer-6a` | [x] |
+| F14 | 🟡 | 6B.2 | Giải thích vì sao thêm `dotenv`: node-pg-migrate và CLI seed đọc `.env` qua dotenv, khác cờ `--env-file` mà server dùng | [x] |
+| F15 | 🟡 | 6A.2 | Hoặc thêm typescript-eslint cho `api/` và `shared/`, hoặc ghi rõ lint ở gốc chỉ quét JS, còn TypeScript được kiểm bằng typecheck | [x] |
+| F16 | 🟡 | 3.2, 3.3, 3.4 | Ghi chú số Drill: bài 3.2 làm Drill 3.3 (TypeError); bài 3.4 làm Drill 3.2 (CORS, cần `fetch` trước); bài 3.3 làm drill localStorage. Đã đạt đủ 3.2, 3.3, 3.4 | [x] |
 
 ---
 
@@ -742,3 +742,8 @@ Ngoài 8 bước trên vẫn chạy bộ kiểm trong từng bài theo `SKILL.md
 | Phiên bản | Ngày | Thay đổi |
 | :--- | :--- | :--- |
 | 1.0 | 08/12/2026 | Tạo bản đồ từ 16 bài 2.5 → 6B.2; chốt hợp đồng tên trường, API, màn hình, dữ liệu mẫu; mở F1–F16, T1–T12 |
+| 1.1 | 08/12/2026 | Soạn bản sửa nháp F1–F16 cùng R2/R5 trên 16 bài 2.5 → 6B.2 (chờ mentor soát từng đợt) |
+| 1.2 | 08/12/2026 | Soát đợt 1: chuyển `shared/src/pricing.ts` từ 5.1 sang 4.3 (gộp TODO 3A/3B, 5.1 còn 3 TODO); sửa sơ đồ ER & repository/6B.2 ở 4.2; sửa Event Loop, CORS mảng & `HttpError` ở 3.4; bổ sung `docs/` & `.agents/` vào `.prettierignore` ở 4.1; dọn bảng hợp đồng & SAVE POINT 4.3 |
+| 1.3 | 08/12/2026 | Chốt đạt đợt 1 (`3.4`, `4.1`, `4.2`, `4.3`, `5.1` → `[x]` F4, F6, F7, F8, F9, F11); đồng bộ trạng thái thật trên `PROJECT_MAP.md` (gỡ `⚠️` cho việc đã đạt, trả `[ ]` các mã chờ soát đợt 2–4); thêm `4.3` vào Mục 8.5; sửa `HttpError` dòng 15 bài 3.4 và tính năng 5 SAVE POINT 4.3 |
+| 1.4 | 08/12/2026 | Soát đợt 2–3: chốt đạt `5.4`, `6A.2`, `6B.1`, `6B.2`; sửa `TODO 1` `apiFetch` (`new Headers`, không tự đặt `Content-Type`, thu hẹp kiểu `unknown`, thêm Bẫy ghi đè headers) ở `5.3` và liệt kê đủ trường `Order`/`items`/`gifts` (luật 4.3 TODO 3B) ở `TODO 2` bài `6A.1`; đánh `[x]` F1, F2, F3, F5, F10, F13, F14, F15, cập nhật F12 và gỡ các dấu `⚠️` tương ứng ở Mục 2.2, 4, 7, 8.5, 9, 10, 11 |
+| 1.5 | 08/12/2026 | Soát tổng hợp đợt cuối: chốt đạt `5.2`, `5.3`, `6A.1`, `2.5`, `3.1`, `3.2`, `3.3`; cập nhật `2.5` (`git branch`/`git branch -M main` + Bẫy `src refspec main`, sơ đồ ASCII dùng `MON-DELL-P27`/`LAP-TP-L14-G4`, bỏ nhắc monorepo sớm, sửa SAVE POINT Mục 6–7); đồng bộ MST mẫu ở `3.3` (`0312345678-001`) và `4.3` (`0123456789`); đánh `[x]` `F12`, `F16` — khép toàn bộ `F1–F16` và dọn Mục 10 |
